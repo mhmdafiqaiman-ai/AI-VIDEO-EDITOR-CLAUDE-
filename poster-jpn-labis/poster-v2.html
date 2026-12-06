@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Makluman Rasmi — Senarai Urus Niaga JPN Labis</title>
+<style>
+  @font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+  @font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-wght-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; }
+
+  :root {
+    --navy: #0B1F4D;
+    --navy-2: #13306E;
+    --ink: #0E1E45;
+    --gold: linear-gradient(100deg, #F8E3A0 0%, #E2B451 38%, #C8902E 62%, #F1CF78 100%);
+    --gold-solid: #D9A83F;
+    --line: #D3DAE6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1440px; }
+  body { font-family: "Montserrat", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .poster { position: relative; width: 1080px; height: 1440px; overflow: hidden;
+            background: linear-gradient(180deg, #F3F6FB 0%, #FFFFFF 38%, #F6F8FC 100%); }
+  .abs { position: absolute; }
+  .center { left: 0; right: 0; text-align: center; }
+
+  /* ---------- Kepala ---------- */
+  .jata { left: 50%; top: 14px; width: 142px; height: 106px; transform: translateX(-50%); }
+  .jata img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .agency { top: 124px; font-weight: 800; font-size: 20.5px; letter-spacing: .01em; color: var(--ink); }
+  .agency2 { top: 150px; display: flex; align-items: center; justify-content: center; gap: 14px;
+             font-weight: 800; font-size: 20.5px; color: var(--ink); }
+  .agency2::before, .agency2::after { content: ""; width: 70px; height: 2px; background: var(--ink); }
+
+  .pill { left: 50%; top: 190px; width: 582px; height: 62px; transform: translateX(-50%);
+          background: var(--gold); border-radius: 18px;
+          box-shadow: 0 3px 0 rgba(150,105,25,.35), inset 0 1px 0 rgba(255,255,255,.6);
+          display: flex; align-items: center; justify-content: center; }
+  .pill span { font-style: italic; font-weight: 900; font-size: 45px; letter-spacing: .01em; color: var(--navy); line-height: 1; }
+
+  h1 { top: 256px; font-weight: 900; font-size: 73px; line-height: 1; letter-spacing: -.005em; color: var(--navy);
+       text-shadow: 0 2px 0 rgba(11,31,77,.08); }
+
+  /* Reben subtajuk (selari condong) */
+  .ribbon { left: 38px; top: 333px; width: 1004px; height: 58px; }
+  .ribbon .g { position: absolute; top: 0; height: 58px; width: 70px; background: var(--gold); transform: skewX(-28deg); }
+  .ribbon .g.l { left: 4px; } .ribbon .g.r { right: 4px; }
+  .ribbon .n { position: absolute; left: 34px; right: 34px; top: 0; height: 58px; transform: skewX(-28deg);
+               background: linear-gradient(180deg, #16357A 0%, #0B1F4D 100%); }
+  .ribbon .t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+               font-weight: 800; font-size: 36px; color: #fff; letter-spacing: .005em; }
+
+  /* Blok tarikh */
+  .date { left: 160px; top: 403px; width: 762px; height: 98px; }
+  .date .g { position: absolute; top: 18px; height: 80px; width: 40px; background: var(--gold); transform: skewX(-16deg); border-radius: 4px; }
+  .date .g.l { left: 0; } .date .g.r { right: 0; }
+  .date .n { position: absolute; left: 22px; right: 22px; top: 0; height: 98px; transform: skewX(-16deg); border-radius: 16px;
+             background: linear-gradient(180deg, #17377E 0%, #0B1F4D 100%); box-shadow: 0 6px 14px rgba(11,31,77,.18); }
+  .date .c { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 115px; }
+  .date svg { width: 76px; height: 76px; stroke: #fff; fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .date .div { width: 2px; height: 62px; background: rgba(255,255,255,.75); margin: 0 26px 0 28px; }
+  .date .k { font-weight: 700; font-size: 29px; line-height: 1; color: #fff; letter-spacing: .01em; }
+  .date .v { font-weight: 900; font-size: 52px; line-height: 1; color: #fff; margin-top: 4px; letter-spacing: -.005em; }
+
+  .lede { top: 512px; font-weight: 500; font-size: 20px; line-height: 29px; color: #1D2B4F; }
+  .lede b { font-weight: 800; color: var(--ink); }
+
+  /* ---------- Kad ---------- */
+  .card { position: absolute; background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+          box-shadow: 0 4px 12px rgba(11,31,77,.07); }
+  .card .bar { position: absolute; left: 14px; right: -1px; top: 5px; height: 56px; border-radius: 0 13px 0 0;
+               background: linear-gradient(180deg, #17377E 0%, #0B1F4D 100%); }
+  .card .tab { position: absolute; left: -2px; top: -4px; width: 104px; height: 58px; }
+  .card .tab::before { content: ""; position: absolute; inset: 0; background: var(--gold); border-radius: 10px 4px 4px 10px;
+                       clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%); box-shadow: 0 2px 0 rgba(150,105,25,.3); }
+  .card .tab span { position: relative; display: block; padding: 7px 0 0 18px; font-weight: 900; font-size: 39px; line-height: 1; color: var(--navy); }
+  .card h2 { position: absolute; left: 110px; top: 19px; font-weight: 800; font-size: 27px; line-height: 1; color: #fff; letter-spacing: .01em; }
+  .card .ic { position: absolute; top: -6px; width: 74px; height: 74px; }
+  .card .ic svg { width: 100%; height: 100%; fill: #fff; stroke: var(--navy); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+  .card ul { position: absolute; left: 36px; right: 10px; list-style: none; }
+  .card li { position: relative; padding-left: 21px; font-weight: 500; font-size: 16.6px; line-height: 20.5px; letter-spacing: -.012em; color: var(--ink); margin-bottom: 1.5px; }
+  .card li::before { content: ""; position: absolute; left: 0; top: 5.5px; width: 9.5px; height: 9.5px; border-radius: 50%; background: var(--navy); }
+
+  .c01 { left: 24px;  top: 592px; width: 508px; height: 246px; }
+  .c02 { left: 550px; top: 592px; width: 508px; height: 246px; }
+  .c03 { left: 24px;  top: 854px; width: 508px; height: 284px; }
+  .c04 { left: 550px; top: 854px; width: 508px; height: 284px; }
+  .c01 ul, .c02 ul { top: 74px; }
+  .c03 ul, .c04 ul { top: 74px; }
+
+  /* Kad 05 lebar */
+  .c05 { left: 24px; top: 1158px; width: 1034px; height: 98px; }
+  .c05 .bar { left: 14px; right: auto; width: 560px; top: 12px; height: 75px; border-radius: 0 14px 14px 0; }
+  .c05 .tab { top: -4px; }
+  .c05 .pass { position: absolute; left: 118px; top: 14px; width: 70px; height: 72px; }
+  .c05 .pass svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
+  .c05 h2 { left: 204px; top: 36px; font-size: 29px; }
+  .c05 .sep { position: absolute; left: 592px; top: 18px; width: 2px; height: 62px; background: #9AA8C2; }
+  .c05 ul { left: 610px; top: 21px; }
+  .c05 li { font-size: 16.8px; line-height: 28px; }
+  .c05 li::before { top: 10px; }
+
+  /* ---------- Hiasan ---------- */
+  .deco { position: absolute; inset: 0; pointer-events: none; }
+
+  /* ---------- Kaki ---------- */
+  .ft1 { top: 1300px; font-weight: 800; font-size: 29px; line-height: 1; color: #fff; letter-spacing: .005em; }
+  .ft2 { top: 1332px; font-weight: 800; font-size: 29px; line-height: 1; color: #fff; }
+  .ft3 { top: 1364px; display: flex; align-items: center; justify-content: center; gap: 14px;
+         font-style: italic; font-weight: 500; font-size: 23px; line-height: 1; color: #fff; letter-spacing: .02em; }
+  .ft3::before, .ft3::after { content: ""; width: 72px; height: 1.5px; background: rgba(255,255,255,.8); }
+  .hash { top: 1398px; display: flex; justify-content: center; align-items: center; gap: 26px;
+          font-weight: 700; font-size: 20.5px; color: #fff; }
+  .hash i { width: 2.5px; height: 22px; background: var(--gold-solid); display: block; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- Latar: fasad bangunan halus (kanan atas) + reben sudut -->
+  <svg class="deco" viewBox="0 0 1080 1440" aria-hidden="true">
+    <defs>
+      <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#F8E3A0"/><stop offset=".4" stop-color="#E0B04C"/>
+        <stop offset=".7" stop-color="#C38A2B"/><stop offset="1" stop-color="#F1D07A"/>
+      </linearGradient>
+      <linearGradient id="nv" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#17377E"/><stop offset="1" stop-color="#0A1C46"/>
+      </linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D3E3"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Fasad bangunan -->
+    <g opacity=".55">
+      <path d="M760 0 L1080 0 L1080 600 L760 600 Z" fill="#E4EAF3"/>
+      <g fill="#F7F9FC" stroke="#C7D2E2" stroke-width="1.5">
+        <path d="M800 40 L1080 0 L1080 560 L800 560 Z"/>
+      </g>
+      <g stroke="#BFCBDD" stroke-width="2">
+        <line x1="840" y1="34" x2="840" y2="560"/><line x1="890" y1="27" x2="890" y2="560"/>
+        <line x1="940" y1="20" x2="940" y2="560"/><line x1="990" y1="13" x2="990" y2="560"/>
+        <line x1="1040" y1="6" x2="1040" y2="560"/>
+        <line x1="800" y1="140" x2="1080" y2="110"/><line x1="800" y1="230" x2="1080" y2="205"/>
+        <line x1="800" y1="320" x2="1080" y2="300"/><line x1="800" y1="410" x2="1080" y2="395"/>
+        <line x1="800" y1="500" x2="1080" y2="490"/>
+      </g>
+      <g fill="#D3DDEB">
+        <rect x="848" y="150" width="34" height="70"/><rect x="898" y="145" width="34" height="75"/><rect x="948" y="140" width="34" height="80"/><rect x="998" y="135" width="34" height="85"/>
+        <rect x="848" y="240" width="34" height="70"/><rect x="898" y="236" width="34" height="74"/><rect x="948" y="232" width="34" height="78"/><rect x="998" y="228" width="34" height="82"/>
+        <rect x="848" y="330" width="34" height="70"/><rect x="898" y="327" width="34" height="73"/><rect x="948" y="324" width="34" height="76"/><rect x="998" y="321" width="34" height="79"/>
+      </g>
+    </g>
+    <rect x="700" y="0" width="380" height="620" fill="url(#fade)"/>
+    <rect x="700" y="0" width="380" height="620" fill="url(#fadeV)"/>
+
+    <!-- Reben kiri atas -->
+    <path d="M0 0 H270 C190 22 90 70 0 120 Z" fill="url(#nv)"/>
+    <path d="M0 120 C90 70 190 22 270 0 H300 C200 30 95 88 0 150 Z" fill="url(#gd)"/>
+    <path d="M0 162 C100 96 210 36 330 0 H340 C215 40 100 104 0 172 Z" fill="url(#gd)" opacity=".75"/>
+    <!-- Reben perak kanan atas -->
+    <path d="M760 0 H1080 V60 C980 20 880 8 760 0 Z" fill="url(#silver)" opacity=".9"/>
+
+    <!-- Kaki: gelombang navy + reben emas -->
+    <path d="M0 1266 C150 1284 330 1290 540 1290 C750 1290 930 1284 1080 1256 V1440 H0 Z" fill="url(#nv)"/>
+    <path d="M0 1244 C120 1252 230 1268 340 1289 C220 1280 110 1270 0 1266 Z" fill="url(#gd)"/>
+    <path d="M0 1226 C130 1232 240 1250 330 1274 C230 1256 120 1244 0 1238 Z" fill="url(#gd)" opacity=".65"/>
+    <path d="M740 1290 C900 1287 1000 1268 1080 1236 V1256 C1000 1280 900 1292 740 1290 Z" fill="url(#gd)"/>
+    <path d="M790 1276 C910 1268 1010 1244 1080 1216 V1224 C1010 1254 910 1274 790 1276 Z" fill="url(#gd)" opacity=".65"/>
+    <path d="M0 1440 V1404 C40 1412 70 1428 92 1440 Z" fill="url(#gd)" opacity=".45"/>
+    <path d="M1080 1440 V1404 C1040 1412 1010 1428 988 1440 Z" fill="url(#gd)" opacity=".45"/>
+  </svg>
+
+  <!-- Jata Negara -->
+  <div class="abs jata"><img src="assets/jata-negara.svg" alt="Jata Negara"></div>
+  <div class="abs center agency">JABATAN PENDAFTARAN NEGARA</div>
+  <div class="abs center agency2">NEGERI JOHOR</div>
+
+  <div class="abs pill"><span>MAKLUMAN RASMI</span></div>
+  <h1 class="abs center">SENARAI URUS NIAGA</h1>
+
+  <div class="abs ribbon">
+    <div class="g l"></div><div class="g r"></div><div class="n"></div>
+    <div class="t">JPN CAWANGAN DAERAH KECIL LABIS</div>
+  </div>
+
+  <div class="abs date">
+    <div class="g l"></div><div class="g r"></div><div class="n"></div>
+    <div class="c">
+      <svg viewBox="0 0 76 76" aria-hidden="true">
+        <rect x="6" y="12" width="64" height="58" rx="9"/><path d="M6 28 H70"/><path d="M22 5 V18 M54 5 V18"/>
+        <g fill="#fff" stroke="none"><rect x="15" y="36" width="12" height="10" rx="1.5"/><rect x="32" y="36" width="12" height="10" rx="1.5"/><rect x="49" y="36" width="12" height="10" rx="1.5"/>
+        <rect x="15" y="52" width="12" height="10" rx="1.5"/><rect x="32" y="52" width="12" height="10" rx="1.5"/><rect x="49" y="52" width="12" height="10" rx="1.5"/></g>
+      </svg>
+      <div class="div"></div>
+      <div><div class="k">BERMULA</div><div class="v">1 JANUARI 2026</div></div>
+    </div>
+  </div>
+
+  <p class="abs center lede">Pelbagai urus niaga Jabatan Pendaftaran Negara (JPN) kini boleh dilakukan di<br>
+    <b>JPN Cawangan Daerah Kecil Labis</b> bagi memudahkan urusan orang awam.</p>
+
+  <!-- 01 KELAHIRAN -->
+  <div class="card c01">
+    <div class="bar"></div>
+    <div class="tab"><span>01</span></div>
+    <h2>KELAHIRAN</h2>
+    <div class="ic" style="left:404px">
+      <svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31"/><circle cx="37" cy="30" r="12"/>
+        <path d="M24 31 C24 18 50 18 50 31" fill="none"/><path d="M33 31.5h.1M41 31.5h.1" stroke-width="3.6"/><path d="M34 36 q3 2.2 6 0" fill="none"/>
+        <path d="M20 46 C27 40 47 40 54 46 L50 60 C42 64 32 64 24 60 Z"/><path d="M26 50 L44 58 M36 46 L52 53" fill="none"/></svg>
+    </div>
+    <ul>
+      <li>Pendaftaran kelahiran biasa dan lewat.</li>
+      <li>Carian dan cabutan daftar kelahiran.</li>
+      <li>Pengubahan nama kanak-kanak berumur di bawah satu tahun.</li>
+      <li>Pembetulan kesilapan perkeranian – Seksyen&nbsp;27(2).</li>
+      <li>Pembetulan kesilapan fakta – Seksyen&nbsp;27(3).</li>
+    </ul>
+  </div>
+
+  <!-- 02 KEMATIAN -->
+  <div class="card c02">
+    <div class="bar"></div>
+    <div class="tab"><span>02</span></div>
+    <h2>KEMATIAN</h2>
+    <div class="ic" style="left:396px; width:96px">
+      <svg viewBox="0 0 96 74"><rect x="4" y="8" width="52" height="60" rx="3"/><path d="M13 22h26M13 31h34M13 40h22" fill="none"/>
+        <circle cx="44" cy="50" r="8"/><path d="M39 57 l-3 11 6-3 4 5 1-12" />
+        <path d="M78 36 V64" fill="none"/><path d="M78 50 C72 50 66 46 66 40 C72 40 78 44 78 50 Z"/><path d="M78 50 C84 50 90 46 90 40 C84 40 78 44 78 50 Z"/>
+        <path d="M70 18 L74 26 L78 16 L82 26 L86 18 L86 30 C86 35 82 38 78 38 C74 38 70 35 70 30 Z"/></svg>
+    </div>
+    <ul>
+      <li>Pendaftaran kematian biasa dan lewat.</li>
+      <li>Carian dan cabutan daftar kematian.</li>
+      <li>Laporan kematian luar negara.</li>
+      <li>Carian dan cabutan daftar kematian luar negara.</li>
+      <li>Pembetulan kesilapan perkeranian – Seksyen&nbsp;27(2).</li>
+      <li>Pembetulan kesilapan fakta – Seksyen&nbsp;27(3).</li>
+    </ul>
+  </div>
+
+  <!-- 03 ANAK ANGKAT -->
+  <div class="card c03">
+    <div class="bar"></div>
+    <div class="tab"><span>03</span></div>
+    <h2>ANAK ANGKAT</h2>
+    <div class="ic" style="left:400px; width:92px">
+      <svg viewBox="0 0 92 74"><circle cx="24" cy="20" r="11"/><circle cx="68" cy="20" r="11"/>
+        <path d="M6 62 C6 44 13 36 24 36 C35 36 42 44 42 62 Z"/><path d="M50 62 C50 44 57 36 68 36 C79 36 86 44 86 62 Z"/>
+        <circle cx="46" cy="40" r="9"/><path d="M32 70 C32 57 38 51 46 51 C54 51 60 57 60 70 Z"/></svg>
+    </div>
+    <ul>
+      <li>Permohonan cabutan sijil kelahiran anak angkat melalui perintah mahkamah.</li>
+      <li>Permohonan pengangkatan melalui perintah mahkamah.</li>
+      <li>Pindaan maklumat daftar pengangkatan (De Facto).</li>
+      <li>Carian dan cabutan daftar pengangkatan (De Facto).</li>
+      <li>Permohonan pendaftaran pengangkatan (De Facto).</li>
+    </ul>
+  </div>
+
+  <!-- 04 KAD PENGENALAN -->
+  <div class="card c04">
+    <div class="bar"></div>
+    <div class="tab"><span>04</span></div>
+    <h2>KAD PENGENALAN</h2>
+    <div class="ic" style="left:420px; width:76px; top:9px; height:48px">
+      <svg viewBox="0 0 90 60"><rect x="3" y="4" width="84" height="52" rx="7"/><circle cx="25" cy="25" r="8" fill="var(--navy)" stroke="none"/>
+        <path d="M12 46 C12 38 17 34 25 34 C33 34 38 38 38 46 Z" fill="var(--navy)" stroke="none"/>
+        <path d="M48 22h28M48 32h28M48 42h20" fill="none" stroke-width="4"/></svg>
+    </div>
+    <ul>
+      <li>Permohonan MyKad kanak-kanak berumur 12&nbsp;tahun.</li>
+      <li>Pendaftaran lewat kad pengenalan (MyKad/MyPR).</li>
+      <li>Gantian kad pengenalan umur 18&nbsp;tahun.</li>
+      <li>Permohonan kad pengenalan pesara polis atau tentera.</li>
+      <li>Pindaan butiran kad pengenalan.</li>
+      <li>Gantian kad pengenalan rosak, hilang dan tukar alamat (MyKad/MyPR).</li>
+      <li>Cabutan daftar kad pengenalan dan daftar alamat.</li>
+    </ul>
+  </div>
+
+  <!-- 05 KEWARGANEGARAAN -->
+  <div class="card c05">
+    <div class="bar"></div>
+    <div class="tab"><span>05</span></div>
+    <div class="pass">
+      <svg viewBox="0 0 70 72"><rect x="8" y="3" width="54" height="66" rx="6"/><path d="M8 12 L56 3" fill="none"/>
+        <circle cx="35" cy="34" r="15"/><path d="M20 34h30M35 19c-6 4-6 26 0 30M35 19c6 4 6 26 0 30" fill="none"/><path d="M24 58h22" fill="none"/></svg>
+    </div>
+    <h2>KEWARGANEGARAAN</h2>
+    <div class="sep"></div>
+    <ul>
+      <li>Permohonan kewarganegaraan.</li>
+      <li>Permohonan pelepasan taraf kewarganegaraan.</li>
+    </ul>
+  </div>
+
+  <!-- Kaki -->
+  <div class="abs center ft1">JABATAN PENDAFTARAN NEGARA</div>
+  <div class="abs center ft2">NEGERI JOHOR</div>
+  <div class="abs center ft3">Identiti Amanah Rakyat</div>
+  <div class="abs center hash">
+    <span>#RakyatDiHatiJPN</span><i></i><span>#JPNDiManaMana</span><i></i><span>#MalaysiaMADANI</span><i></i><span>#IdentitiAmanahRakyat</span>
+  </div>
+</div>
+</body>
+</html>
