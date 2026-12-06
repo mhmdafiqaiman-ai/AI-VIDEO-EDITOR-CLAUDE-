@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Senarai Urus Niaga — JPN Cawangan Daerah Kecil Labis</title>
+<style>
+  /* Dua keluarga fon sahaja: Archivo (paparan) + Source Sans 3 (teks) */
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+               font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+               font-weight: 200 900; font-style: normal; }
+  @font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-latin-wght-italic.woff2") format("woff2");
+               font-weight: 200 900; font-style: italic; }
+
+  :root {
+    --navy: #0B1F45;
+    --navy-2: #163463;
+    --ink: #1A2740;
+    --muted: #55627A;
+    --gold: #B48A3C;
+    --rule: #D6DCE6;
+    --paper: #FFFFFF;
+    --tint: #F3F5F9;
+    --m: 60px;              /* margin luar */
+    --g: 44px;              /* gutter lajur */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; background: var(--paper); }
+  body { font-family: "Source Sans 3", sans-serif; color: var(--ink);
+         -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+  .poster { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--paper); }
+
+  /* ---------- Jalur atas ---------- */
+  .topbar { height: 10px; background: var(--navy); }
+
+  /* ---------- Kepala: Jata + agensi ---------- */
+  .masthead { display: flex; align-items: center; gap: 24px; padding: 36px var(--m) 0; height: 140px; }
+  .jata { position: relative; width: 112px; height: 92px; flex: none;
+          display: flex; align-items: center; justify-content: center; }
+  .jata img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .jata .ph { position: absolute; inset: 0; border: 1.5px dashed #9AA6BA; border-radius: 2px;
+              display: flex; align-items: center; justify-content: center; text-align: center;
+              font: 600 11px/1.25 "Archivo", sans-serif; letter-spacing: .12em; color: #7C889E; }
+  .jata.has-asset .ph { display: none; }
+  .agency { border-left: 1px solid var(--rule); padding-left: 24px; }
+  .agency .l1 { font: 700 19px/1.15 "Archivo", sans-serif; letter-spacing: .06em; color: var(--navy); }
+  .agency .l2 { font: 600 15px/1.2 "Archivo", sans-serif; letter-spacing: .22em; color: var(--gold); margin-top: 6px; }
+
+  /* ---------- Blok tajuk ---------- */
+  .titleblock { padding: 30px var(--m) 0; }
+  h1 { font: 800 80px/0.95 "Archivo", sans-serif; font-stretch: 100%; letter-spacing: -0.012em;
+       color: var(--navy); }
+  .sub { display: flex; align-items: center; gap: 18px; margin-top: 20px; }
+  .sub::before { content: ""; width: 44px; height: 3px; background: var(--gold); flex: none; }
+  .sub span { font: 700 27px/1 "Archivo", sans-serif; letter-spacing: .035em; color: var(--navy-2); }
+
+  .lede { display: grid; grid-template-columns: 1fr auto; gap: var(--g); align-items: stretch;
+          margin-top: 26px; }
+  .lede p { max-width: 560px; font: 400 20px/1.42 "Source Sans 3", sans-serif; color: var(--ink); align-self: center; }
+  .lede p b { font-weight: 700; color: var(--navy); }
+  .date { background: var(--navy); color: #fff; padding: 18px 26px 20px; display: flex; flex-direction: column;
+          justify-content: center; border-left: 4px solid var(--gold); }
+  .date .k { font: 600 14px/1 "Archivo", sans-serif; letter-spacing: .28em; color: #D9BE86; }
+  .date .v { font: 800 36px/1 "Archivo", sans-serif; letter-spacing: .005em; margin-top: 12px; white-space: nowrap; }
+
+  /* ---------- Grid kategori ---------- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--g); row-gap: 32px;
+          grid-template-areas: "a b" "c d" "e d"; grid-template-rows: auto auto 1fr;
+          margin: 32px var(--m) 0; padding-top: 30px; border-top: 1px solid var(--rule); }
+  .col { display: contents; }
+  .c1{grid-area:a}.c2{grid-area:b}.c3{grid-area:c}.c4{grid-area:d}.c5{grid-area:e}
+
+  .cat header { display: flex; align-items: center; gap: 14px; padding-bottom: 11px;
+                border-bottom: 2px solid var(--navy); }
+  .cat .no { font: 700 22px/1 "Archivo", sans-serif; color: var(--gold); letter-spacing: .02em;
+             font-variant-numeric: tabular-nums; width: 30px; }
+  .cat h2 { font: 800 23px/1 "Archivo", sans-serif; letter-spacing: .05em; color: var(--navy); flex: 1; }
+  .cat svg { width: 30px; height: 30px; flex: none; stroke: var(--navy); fill: none;
+             stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  .cat ul { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .cat li { position: relative; padding-left: 44px; font: 450 18.5px/1.3 "Source Sans 3", sans-serif;
+            color: var(--ink); }
+  .cat li::before { content: ""; position: absolute; left: 30px; top: 0.56em; width: 5px; height: 5px;
+                    background: var(--navy-2); }
+  .cat li .s { font-weight: 650; color: var(--navy); white-space: nowrap; }
+
+  /* ---------- Kaki ---------- */
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; height: 138px; background: var(--navy);
+            color: #fff; padding: 0 var(--m); display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+  .footer .org { font: 800 21px/1.18 "Archivo", sans-serif; letter-spacing: .05em; }
+  .footer .tag { margin-top: 10px; font: italic 500 19px/1 "Source Sans 3", sans-serif; color: #D9BE86; letter-spacing: .02em; }
+  .footer .hash { display: grid; grid-template-columns: auto auto; column-gap: 26px; row-gap: 10px;
+                  font: 600 17px/1 "Source Sans 3", sans-serif; color: rgba(255,255,255,.9); text-align: left;
+                  padding-left: 28px; border-left: 1px solid rgba(255,255,255,.22); }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="topbar"></div>
+
+  <div class="masthead">
+    <div class="jata" id="jata">
+      <img src="assets/jata-negara.png" alt="Jata Negara"
+           onload="document.getElementById('jata').classList.add('has-asset')" onerror="this.remove()">
+      <div class="ph">RUANG<br>JATA<br>NEGARA</div>
+    </div>
+    <div class="agency">
+      <div class="l1">JABATAN PENDAFTARAN NEGARA</div>
+      <div class="l2">NEGERI JOHOR</div>
+    </div>
+  </div>
+
+  <div class="titleblock">
+    <h1>SENARAI URUS NIAGA</h1>
+    <div class="sub"><span>JPN CAWANGAN DAERAH KECIL LABIS</span></div>
+
+    <div class="lede">
+      <p>Pelbagai urus niaga Jabatan Pendaftaran Negara kini boleh dilakukan di <b>JPN&nbsp;Cawangan Daerah Kecil Labis</b> bagi memudahkan urusan orang awam.</p>
+      <div class="date">
+        <div class="k">BERMULA</div>
+        <div class="v">1 JANUARI 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <!-- 01 KELAHIRAN -->
+      <section class="cat c1">
+        <header>
+          <span class="no">01</span><h2>KELAHIRAN</h2>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M8.5 27c0-6.5 3.4-10.5 7.5-10.5s7.5 4 7.5 10.5"/><path d="M11 22.5h10"/></svg>
+        </header>
+        <ul>
+          <li>Pendaftaran kelahiran biasa dan lewat.</li>
+          <li>Carian dan cabutan daftar kelahiran.</li>
+          <li>Pengubahan nama kanak-kanak berumur di bawah satu tahun.</li>
+          <li>Pembetulan kesilapan perkeranian – <span class="s">Seksyen 27(2).</span></li>
+          <li>Pembetulan kesilapan fakta – <span class="s">Seksyen 27(3).</span></li>
+        </ul>
+      </section>
+
+      <!-- 03 ANAK ANGKAT -->
+      <section class="cat c3">
+        <header>
+          <span class="no">03</span><h2>ANAK ANGKAT</h2>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.5 26c0-5.5 3.3-9 7.5-9s7.5 3.5 7.5 9"/><circle cx="23" cy="14.5" r="3"/><path d="M18.8 26c.4-4 2-6.5 4.2-6.5s4.5 2.5 4.5 6.5"/></svg>
+        </header>
+        <ul>
+          <li>Permohonan cabutan sijil kelahiran anak angkat melalui perintah mahkamah.</li>
+          <li>Permohonan pengangkatan melalui perintah mahkamah.</li>
+          <li>Pindaan maklumat daftar pengangkatan (De&nbsp;Facto).</li>
+          <li>Carian dan cabutan daftar pengangkatan (De&nbsp;Facto).</li>
+          <li>Permohonan pendaftaran pengangkatan (De&nbsp;Facto).</li>
+        </ul>
+      </section>
+
+      <!-- 05 KEWARGANEGARAAN -->
+      <section class="cat c5">
+        <header>
+          <span class="no">05</span><h2>KEWARGANEGARAAN</h2>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="4" width="18" height="24" rx="1.5"/><circle cx="16" cy="14" r="5"/><path d="M11 14h10M16 9c-1.8 1.4-1.8 8.6 0 10M16 9c1.8 1.4 1.8 8.6 0 10"/><path d="M12 23.5h8"/></svg>
+        </header>
+        <ul>
+          <li>Permohonan kewarganegaraan.</li>
+          <li>Permohonan pelepasan taraf kewarganegaraan.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- 02 KEMATIAN -->
+      <section class="cat c2">
+        <header>
+          <span class="no">02</span><h2>KEMATIAN</h2>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h11l5 5v19H8z"/><path d="M19 4v5h5"/><path d="M12 14h8M12 18h8M12 22h5"/></svg>
+        </header>
+        <ul>
+          <li>Pendaftaran kematian biasa dan lewat.</li>
+          <li>Carian dan cabutan daftar kematian.</li>
+          <li>Laporan kematian luar negara.</li>
+          <li>Carian dan cabutan daftar kematian luar negara.</li>
+          <li>Pembetulan kesilapan perkeranian – <span class="s">Seksyen 27(2).</span></li>
+          <li>Pembetulan kesilapan fakta – <span class="s">Seksyen 27(3).</span></li>
+        </ul>
+      </section>
+
+      <!-- 04 KAD PENGENALAN -->
+      <section class="cat c4">
+        <header>
+          <span class="no">04</span><h2>KAD PENGENALAN</h2>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="7" width="25" height="18" rx="2"/><circle cx="11" cy="14" r="2.6"/><path d="M7 21c.6-2.4 2.1-3.6 4-3.6s3.4 1.2 4 3.6"/><path d="M18.5 13h6M18.5 17h6M18.5 21h4"/></svg>
+        </header>
+        <ul>
+          <li>Permohonan MyKad kanak-kanak berumur 12&nbsp;tahun.</li>
+          <li>Pendaftaran lewat kad pengenalan (MyKad/MyPR).</li>
+          <li>Gantian kad pengenalan umur 18&nbsp;tahun.</li>
+          <li>Permohonan kad pengenalan pesara polis atau tentera.</li>
+          <li>Pindaan butiran kad pengenalan.</li>
+          <li>Gantian kad pengenalan rosak, hilang dan tukar alamat (MyKad/MyPR).</li>
+          <li>Cabutan daftar kad pengenalan dan daftar alamat.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>
+      <div class="org">JABATAN PENDAFTARAN NEGARA<br>NEGERI JOHOR</div>
+      <div class="tag">Identiti Amanah Rakyat</div>
+    </div>
+    <div class="hash">
+      <span>#RakyatDiHatiJPN</span><span>#JPNDiManaMana</span>
+      <span>#MalaysiaMADANI</span><span>#IdentitiAmanahRakyat</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
