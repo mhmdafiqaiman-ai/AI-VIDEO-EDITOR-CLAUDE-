@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Program MEKAR Komuniti Minggu 1 Bandar Penawar -- corporate highlight video.
+Program MEKAR Komuniti, SKS City Mall Bandar Penawar -- corporate highlight video.
 
 Renders the full 1080x1920 / 30 fps / 106 s timeline frame by frame
 (motion graphics drawn with Pillow, footage decoded with FFmpeg) and pipes
@@ -644,15 +644,25 @@ def transition(kind, a, b, p):
 
 
 # ---------------------------------------------------------------- scenes
+# Highlight section (00:17-00:43) scene starts. The queue shot (J) is held
+# for 6 s so the crowd waiting in line is clearly visible.
+HS = dict(E=17.0, F=19.8, split=22.4, G=25.7, grid=28.6, square=31.9, I=34.9, J=37.0, end=43.0)
+
+
+def hdur(k):
+    keys = list(HS)
+    return HS[keys[keys.index(k) + 1]] - HS[k]
+
+
 CLIPS = {
     "A": Clip(0.30, 7.0),            # bridge drive
     "C": Clip(16.30, 4.6),           # Bandar Penawar sign
     "D": Clip(25.60, 5.4),           # SKS City Mall
-    "E": Clip(31.55, 3.0),           # outdoor counter
-    "F": Clip(36.00, 3.0),           # waiting area
-    "G": Clip(42.60, 3.5),           # IC photo capture
-    "I": Clip(52.60, 2.5),           # counter with printer
-    "J": Clip(58.40, 2.5),           # MEKAR bunting / queue
+    "E": Clip(31.55, hdur("E")),     # outdoor counter
+    "F": Clip(36.00, hdur("F")),     # waiting area
+    "G": Clip(42.60, hdur("G")),     # IC photo capture
+    "I": Clip(52.60, hdur("I")),     # counter with printer
+    "J": Clip(60.00, hdur("J")),     # MEKAR bunting -> crowd queueing
 }
 
 
@@ -669,59 +679,59 @@ def sc_D(t):
 
 
 def sc_E(t):
-    return video_bg(CLIPS["E"], t - 17.0, 3.0, 1.0, 1.05)
+    return video_bg(CLIPS["E"], t - HS["E"], hdur("E"), 1.0, 1.05)
 
 
 def sc_F(t):
-    return video_bg(CLIPS["F"], t - 20.0, 3.0, 1.06, 1.0)
+    return video_bg(CLIPS["F"], t - HS["F"], hdur("F"), 1.06, 1.0)
 
 
 def sc_split(t):
-    tl = t - 23.0
+    tl = t - HS["split"]
     cv = solid(PAPER)
     # faint editorial grid
     for gx in (60, 540, 1020):
         rect(cv, gx, 0, 1, 1920, NAVY, 0.06)
     hline(cv, 60, 318, 300, 3, GOLD, eo3(prog(tl, 0.1, 0.8)))
-    a = photo_box("p01", 880, 495, z=lerp(1.0, 1.07, tl / 4.2), px=lerp(-0.4, 0.3, tl / 4.2))
+    a = photo_box("p01", 880, 495, z=lerp(1.0, 1.07, tl / 3.8), px=lerp(-0.4, 0.3, tl / 3.8))
     photo_reveal(cv, a, 60, 334, eo5(prog(tl, 0.05, 0.7)), "left")
-    b = photo_box("p03", 880, 495, z=lerp(1.07, 1.0, tl / 4.2), px=lerp(0.3, -0.3, tl / 4.2))
+    b = photo_box("p03", 880, 495, z=lerp(1.07, 1.0, tl / 3.8), px=lerp(0.3, -0.3, tl / 3.8))
     photo_reveal(cv, b, 140, 852, eo5(prog(tl, 0.3, 0.7)), "right")
     hline(cv, 720, 1364, 300, 3, GOLD, eo3(prog(tl, 0.6, 0.8)), anchor="right")
     return cv
 
 
 def sc_G(t):
-    return video_bg(CLIPS["G"], t - 27.0, 3.5, 1.0, 1.06, 0.45, 0.5)
+    return video_bg(CLIPS["G"], t - HS["G"], hdur("G"), 1.0, 1.06, 0.45, 0.5)
 
 
 def sc_grid(t):
-    tl = t - 30.5
+    tl = t - HS["grid"]
     cv = solid(NAVY_D)
-    big = photo_box("p09", 960, 690, z=lerp(1.0, 1.06, tl / 4.2), py=-0.1)
+    big = photo_box("p09", 960, 690, z=lerp(1.0, 1.06, tl / 3.8), py=-0.1)
     photo_reveal(cv, big, 60, 300, eo5(prog(tl, 0.10, 0.7)), "top")
-    s1 = photo_box("p08", 470, 330, z=lerp(1.06, 1.0, tl / 4.2), px=lerp(0.2, -0.2, tl / 4.2))
+    s1 = photo_box("p08", 470, 330, z=lerp(1.06, 1.0, tl / 3.8), px=lerp(0.2, -0.2, tl / 3.8))
     photo_reveal(cv, s1, 60, 1010, eo5(prog(tl, 0.32, 0.7)), "left")
-    s2 = photo_box("p10", 470, 330, z=lerp(1.0, 1.06, tl / 4.2), px=lerp(-0.2, 0.2, tl / 4.2))
+    s2 = photo_box("p10", 470, 330, z=lerp(1.0, 1.06, tl / 3.8), px=lerp(-0.2, 0.2, tl / 3.8))
     photo_reveal(cv, s2, 550, 1010, eo5(prog(tl, 0.48, 0.7)), "right")
     return cv
 
 
 def sc_square(t):
-    tl = t - 34.5
+    tl = t - HS["square"]
     cv = solid(NAVY_D)
-    im = photo_box("p07", 1080, 1010, z=1.04, px=lerp(-0.85, 0.85, eio3(tl / 3.9) * 0.5 + tl / 3.9 * 0.5))
+    im = photo_box("p07", 1080, 1010, z=1.04, px=lerp(-0.85, 0.85, eio3(tl / 3.4) * 0.5 + clamp(tl / 3.4) * 0.5))
     comp_px(cv, im, 0, si(310))
     grad(cv, 0, 1150, 1080, 170, NAVY_D, 0.0, 0.85, 1.4)
     return cv
 
 
 def sc_I(t):
-    return video_bg(CLIPS["I"], t - 38.0, 2.5, 1.05, 1.0, 0.5, 0.55)
+    return video_bg(CLIPS["I"], t - HS["I"], hdur("I"), 1.05, 1.0, 0.5, 0.55)
 
 
 def sc_J(t):
-    return video_bg(CLIPS["J"], t - 40.5, 2.5, 1.0, 1.05)
+    return video_bg(CLIPS["J"], t - HS["J"], hdur("J"), 1.0, 1.04, 0.5, 0.5)
 
 
 # ---- statistics -------------------------------------------------------------
@@ -980,14 +990,14 @@ SCENES = [
     (0.0, 7.0, sc_A, None, 0),
     (7.0, 11.6, sc_C, "wipe_l", 0.6),
     (11.6, 17.0, sc_D, "wipe_l", 0.55),
-    (17.0, 20.0, sc_E, "push_up", 0.6),
-    (20.0, 23.0, sc_F, None, 0),
-    (23.0, 27.0, sc_split, "push_l", 0.6),
-    (27.0, 30.5, sc_G, "wipe_l", 0.55),
-    (30.5, 34.5, sc_grid, "push_up", 0.6),
-    (34.5, 38.0, sc_square, "push_l", 0.6),
-    (38.0, 40.5, sc_I, "wipe_l", 0.55),
-    (40.5, 43.0, sc_J, None, 0),
+    (HS["E"], HS["F"], sc_E, "push_up", 0.6),
+    (HS["F"], HS["split"], sc_F, None, 0),
+    (HS["split"], HS["G"], sc_split, "push_l", 0.6),
+    (HS["G"], HS["grid"], sc_G, "wipe_l", 0.55),
+    (HS["grid"], HS["square"], sc_grid, "push_up", 0.6),
+    (HS["square"], HS["I"], sc_square, "push_l", 0.6),
+    (HS["I"], HS["J"], sc_I, "wipe_l", 0.55),
+    (HS["J"], HS["end"], sc_J, None, 0),
     (43.0, 68.0, sc_stats, "push_up", 0.7),
     (68.0, 82.0, sc_impact, "mask_up", 0.7),
     (82.0, 90.0, sc_team, "push_up", 0.7),
@@ -995,11 +1005,11 @@ SCENES = [
 ]
 
 CAPTIONS = [
-    (17.45, 19.75, "Perkhidmatan kepada masyarakat"),
-    (20.35, 22.7, "Suasana pelaksanaan program"),
-    (23.6, 26.6, "Interaksi petugas bersama pelanggan"),
-    (27.45, 34.1, "Urusan permohonan kad pengenalan"),
-    (35.05, 37.6, "Khidmat nasihat"),
+    (HS["E"] + 0.45, HS["F"] - 0.25, "Perkhidmatan kepada masyarakat"),
+    (HS["F"] + 0.3, HS["split"] - 0.25, "Suasana pelaksanaan program"),
+    (HS["split"] + 0.6, HS["G"] - 0.35, "Interaksi petugas bersama pelanggan"),
+    (HS["G"] + 0.45, HS["square"] - 0.4, "Urusan permohonan kad pengenalan"),
+    (HS["square"] + 0.55, HS["I"] - 0.35, "Khidmat nasihat"),
 ]
 
 
@@ -1021,10 +1031,11 @@ def overlays(cv, t):
         sz = fit("PROGRAM MEKAR", "xb", 96, 860)
         text_anim(cv, T("PROGRAM MEKAR", "xb", sz, WHITE), 90, 1004, t, 7.6, tout, din=0.8, shadow=True)
         text_anim(cv, T("KOMUNITI", "xb", sz, WHITE), 90, 1106, t, 7.76, tout + 0.06, din=0.8, shadow=True)
-        m1 = T("MINGGU 1 BANDAR PENAWAR", "sb", fit("MINGGU 1 BANDAR PENAWAR", "sb", 44, 860, 2), GOLD, tracking=2)
+        m1 = T("SKS CITY MALL BANDAR PENAWAR", "sb", fit("SKS CITY MALL BANDAR PENAWAR", "sb", 42, 860, 2), GOLD,
+               tracking=2)
         text_anim(cv, m1, 90, 1218, t, 8.1, tout + 0.12, din=0.75, shadow=True)
         hline(cv, 90, 1296, 840, 2, WHITE, eo5(prog(t, 8.45, 0.9)) * (1 - eo3(prog(t, tout + 0.1, 0.4))), alpha=0.45)
-        for k, (ic, txt) in enumerate([("pin", "SKS Mall, Bandar Penawar"), ("cal", "7 Disember 2026  |  Isnin")]):
+        for k, (ic, txt) in enumerate([("cal", "7 Disember 2026  |  Isnin")]):
             y = 1330 + k * 66
             tin = 11.85 + k * 0.22
             if t >= tin:
@@ -1074,17 +1085,16 @@ def sound_events():
     add(7.55, "reveal", -6)
     add(8.45, "click", -10)
     add(11.82, "click", -8)
-    add(12.05, "click", -9)
     add(16.25, "swish", -12)
     # highlights
     add(17.32, "click", -9)
     for tin, tout, _ in CAPTIONS:
         add(tin, "click", -9)
-    add(23.05, "swish", -11)
-    add(23.3, "swish", -12)
-    add(30.6, "swish", -11)
-    add(30.82, "swish", -12)
-    add(30.98, "swish", -13)
+    add(HS["split"] + 0.05, "swish", -11)
+    add(HS["split"] + 0.3, "swish", -12)
+    add(HS["grid"] + 0.1, "swish", -11)
+    add(HS["grid"] + 0.32, "swish", -12)
+    add(HS["grid"] + 0.48, "swish", -13)
     # statistics
     add(43.45, "reveal", -6)
     for gi, (g0, _, rows) in enumerate(STAT_GROUPS):
