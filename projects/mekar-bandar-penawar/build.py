@@ -1155,8 +1155,9 @@ def sound_events():
 def make_thumbnail(path):
     """Reels/TikTok cover, 1080x1920. Key content kept inside the centre
     4:5 area (y 285-1635) so the profile-grid crop shows it all."""
-    bg = Clip(62.5, 0.2).frame(0)
-    cv = zoomed(bg, 1.06, 0.5, 0.56).convert("RGBA")
+    # 01:03.6 - long queue, MEKAR bunting at right, everyone at rest
+    bg = Clip(63.6, 0.2).frame(0)
+    cv = zoomed(bg, 1.05, 0.56, 0.5).convert("RGBA")
     grad(cv, 0, 0, 1080, 1000, NAVY_D, 0.94, 0.0, 0.9)
     grad(cv, 0, 1220, 1080, 700, NAVY_D, 0.0, 0.95, 0.5)
     big = 10_000  # all animations fully revealed

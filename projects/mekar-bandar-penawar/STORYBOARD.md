@@ -74,4 +74,4 @@ python3 build.py --src "SKS MALL.mov" --work WORKDIR --scale 1.0 --thumbnail cov
 ```
 
 Menghasilkan `cover.png` / `cover.jpg` (1080×1920) dan `cover_4x5.jpg` (1080×1350, potongan
-tengah untuk grid profil). Latar: bingkai 01:02.5 (bunting MEKAR + orang ramai beratur).
+tengah untuk grid profil). Latar: bingkai 01:03.6 (orang ramai beratur, bunting MEKAR di kanan; semua dalam posisi rehat).
