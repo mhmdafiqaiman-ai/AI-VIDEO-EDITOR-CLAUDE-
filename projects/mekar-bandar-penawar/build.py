@@ -32,6 +32,7 @@ ap.add_argument("--final", action="store_true")
 ap.add_argument("--stills", default=None)
 ap.add_argument("--start", type=float, default=0.0)
 ap.add_argument("--end", type=float, default=None)
+ap.add_argument("--thumbnail", default=None, help="write cover image (PNG) to this path")
 ARGS = ap.parse_args()
 
 FPS = 30
@@ -1150,8 +1151,59 @@ def sound_events():
     return ev
 
 
+# ---------------------------------------------------------------- thumbnail
+def make_thumbnail(path):
+    """Reels/TikTok cover, 1080x1920. Key content kept inside the centre
+    4:5 area (y 285-1635) so the profile-grid crop shows it all."""
+    bg = Clip(62.5, 0.2).frame(0)
+    cv = zoomed(bg, 1.06, 0.5, 0.56).convert("RGBA")
+    grad(cv, 0, 0, 1080, 1000, NAVY_D, 0.94, 0.0, 0.9)
+    grad(cv, 0, 1220, 1080, 700, NAVY_D, 0.0, 0.95, 0.5)
+    big = 10_000  # all animations fully revealed
+
+    # identity lock-up
+    comp(cv, jata_img(124), 90, 300)
+    comp(cv, T("JABATAN PENDAFTARAN NEGARA", "b", 30, WHITE), 238, 318)
+    comp(cv, T("NEGERI JOHOR", "is", 24, GOLD, tracking=5), 238, 360)
+
+    # title
+    hline(cv, 90, 478, 64, 6, GOLD, 1)
+    rect(cv, 164, 476, 10, 10, RED)
+    sz = fit("PROGRAM MEKAR", "xb", 118, 900)
+    for k, txt in enumerate(["PROGRAM MEKAR", "KOMUNITI"]):
+        im = T(txt, "xb", sz, WHITE)
+        comp(cv, soft_shadow(im, 0.55), 90, 506 + k * 122 + 4)
+        comp(cv, im, 90, 506 + k * 122)
+    loc = T("SKS CITY MALL BANDAR PENAWAR", "sb", fit("SKS CITY MALL BANDAR PENAWAR", "sb", 40, 840, 2), GOLD, tracking=2)
+    rect(cv, 90, 760, loc.info["w"] + 64, 150, NAVY, 0.9)
+    rect(cv, 90, 760, 6, 150, GOLD)
+    comp(cv, loc, 122, 782)
+    comp(cv, icon("cal", 34, GOLD, 6.5), 122, 846)
+    comp(cv, T("7 Disember 2026  |  Isnin", "im", 34, WHITE), 172, 840)
+
+    # headline figure
+    hline(cv, 90, 1368, 900, 2, WHITE, 1, alpha=0.25)
+    n = T("121", "xb", 170, WHITE, tnum=True)
+    comp(cv, n, 84, 1384)
+    x2 = 90 + n.info["w"] + 34
+    comp(cv, T("JUMLAH", "b", 40, GOLD, tracking=6), x2, 1424)
+    comp(cv, T("KESELURUHAN", "b", 40, GOLD, tracking=6), x2, 1474)
+    comp(cv, T("51 Permohonan  +  70 Khidmat Nasihat", "im", 29, (214, 222, 236)), x2, 1536)
+    hline(cv, 90, 1606, 900, 2, WHITE, 1, alpha=0.25)
+    comp(cv, T("RAKYAT DI HATI JPN", "is", 24, WHITE, tracking=6), 90, 1640)
+    del big
+    out = cv.convert("RGB")
+    out.save(path)
+    out.save(os.path.splitext(path)[0] + ".jpg", quality=95)
+    out.crop((0, si(285), W, si(1635))).save(os.path.splitext(path)[0] + "_4x5.jpg", quality=95)
+    return path
+
+
 # ---------------------------------------------------------------- main
 def main():
+    if ARGS.thumbnail:
+        print("thumbnail:", make_thumbnail(ARGS.thumbnail))
+        return
     if ARGS.stills:
         os.makedirs(os.path.join(ARGS.work, "stills"), exist_ok=True)
         times = [float(x) for x in ARGS.stills.split(",")]

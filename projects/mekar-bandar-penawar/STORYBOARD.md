@@ -66,3 +66,12 @@ python3 build.py --src "SKS MALL.mov" --work WORKDIR --scale 1.0 --final --out f
 
 `build.py` melukis semua grafik gerak bingkai demi bingkai (Pillow) dan menyahkod rakaman
 dengan FFmpeg; `sfx.py` mensintesis kesan bunyi. Fail sumber asal tidak diubah.
+
+## 5. Thumbnail / cover
+
+```
+python3 build.py --src "SKS MALL.mov" --work WORKDIR --scale 1.0 --thumbnail cover.png
+```
+
+Menghasilkan `cover.png` / `cover.jpg` (1080×1920) dan `cover_4x5.jpg` (1080×1350, potongan
+tengah untuk grid profil). Latar: bingkai 01:02.5 (bunting MEKAR + orang ramai beratur).
