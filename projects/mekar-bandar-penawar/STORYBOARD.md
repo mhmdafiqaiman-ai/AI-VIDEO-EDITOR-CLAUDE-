@@ -42,7 +42,7 @@ dalam susunan editorial (bingkai, grid) dan bukan diregangkan penuh skrin 9:16.
 | 01:30–01:37 | Identiti | Latar putih | Jata Negara → KEMENTERIAN DALAM NEGERI → JABATAN PENDAFTARAN NEGARA → NEGERI JOHOR → UNIT MEKAR DAN KORPORAT | logo chime |
 | 01:37–01:46 | Hubungi | Latar biru tua, Jata kecil kekal | HUBUNGI KAMI, Telefon, Facebook \| Instagram \| TikTok @jpnjohor.official, Emel pppjb@jpn.gov.my → fade-out | whoosh, click |
 
-Statistik (tepat seperti brief): Gantian Rosak 26 · Gantian Hilang Kali Pertama 2 ·
+Statistik (tepat seperti brief, dikemas kini): Gantian Biasa Kad Pengenalan (Rosak/Tukar Alamat) 26 · Gantian Hilang Kali Pertama 2 ·
 Kad Pengenalan 12 Tahun 18 · Cabutan Sijil Kelahiran 2 · Daftar Lahir 2 · Gantian MyKid 1
 (jumlah 51). Khidmat Nasihat 70. Jumlah keseluruhan 121.
 

@@ -736,7 +736,7 @@ def sc_J(t):
 
 # ---- statistics -------------------------------------------------------------
 STAT_GROUPS = [
-    (43.0, "p05", [("card_rosak", 26, "Gantian Rosak"),
+    (43.0, "p05", [("card", 26, "Gantian Biasa\nKad Pengenalan\n(Rosak/Tukar Alamat)"),
                    ("card_hilang", 2, "Gantian Hilang\nKali Pertama")]),
     (51.3, "p04", [("card_12", 18, "Kad Pengenalan\n12 Tahun"),
                    ("doc", 2, "Cabutan Sijil\nKelahiran")]),
