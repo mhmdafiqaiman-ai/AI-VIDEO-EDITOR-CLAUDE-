@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+svg{display:block;font-family:'Inter Display','Inter',sans-serif}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script>
+const TL = __TIMELINE__;
+const JATA = "data:image/png;base64,__JATA__";
+const W=1920,H=1080;
+const C={navy:'#1d3466',navy2:'#13254d',gold:'#f0bf4c',gold2:'#c8922a',cream:'#f7f3ea',red:'#d93a3a',redL:'#fde3e1',green:'#1f9d55',greenL:'#dff3e6',ink:'#1b2340',sky:'#dbe7f5',grey:'#6b7280'};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=2.0,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const pop=(t,t0,d=0.4)=>t<t0?0:back(clamp((t-t0)/d));
+const fade=(t,t0,d=0.3)=>eo(lin(t,t0,t0+d));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let uid=0;
+
+/* ---------------- character ---------------- */
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  r=Math.round(clamp(r*f,0,255));g=Math.round(clamp(g*f,0,255));b=Math.round(clamp(b*f,0,255));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function person(o,t){
+  const skin=o.skin||'#c98b5e', sk2=shade(skin,0.82), hairC=o.hairColor||'#1c1512', shirt=o.shirtColor||'#1d3466';
+  const blink=((t*1+(o.seed||0))%3.3)<0.13;
+  let s='';
+  const tud=o.headwear==='tudung', tc=o.tudungColor||'#1d2b4f';
+  if(tud) s+=`<ellipse cx="0" cy="-12" rx="124" ry="144" fill="${tc}"/>`;
+  // torso
+  s+=`<path d="M -215 340 L -215 255 Q -208 162 -105 140 L 105 140 Q 208 162 215 255 L 215 340 Z" fill="${shirt}"/>`;
+  // neck
+  s+=`<rect x="-30" y="55" width="60" height="100" rx="20" fill="${sk2}"/>`;
+  if(o.shirt==='collar'){
+    const cl=shade(shirt,1.45);
+    s+=`<path d="M -34 132 L 0 190 L 34 132 L 30 150 L 0 205 L -30 150 Z" fill="${shade(shirt,0.75)}"/>`;
+    s+=`<path d="M -36 128 L -2 192 L -24 214 L -66 150 Z" fill="${cl}"/><path d="M 36 128 L 2 192 L 24 214 L 66 150 Z" fill="${cl}"/>`;
+    s+=`<circle cx="0" cy="240" r="5" fill="${cl}"/><circle cx="0" cy="290" r="5" fill="${cl}"/>`;
+  } else if(o.shirt==='tee'){
+    s+=`<path d="M -40 138 Q 0 185 40 138" fill="none" stroke="${shade(shirt,0.8)}" stroke-width="10" stroke-linecap="round"/>`;
+    s+=`<path d="M -120 230 L -90 300 M 100 220 L 130 290" stroke="${shade(shirt,0.9)}" stroke-width="6" stroke-linecap="round"/>`;
+  } else if(o.shirt==='uniform'){
+    s+=`<path d="M -36 128 L -2 192 L -24 214 L -66 150 Z" fill="#ffffff"/><path d="M 36 128 L 2 192 L 24 214 L 66 150 Z" fill="#ffffff"/>`;
+    s+=`<rect x="70" y="220" width="70" height="40" rx="6" fill="${C.gold}"/>`;
+  }
+  if(o.chain){ s+=`<path d="M -58 142 Q 0 262 58 142" fill="none" stroke="#e6b422" stroke-width="7"/><path d="M -58 142 Q 0 262 58 142" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="4 8"/><circle cx="0" cy="206" r="15" fill="#e6b422" stroke="#a87b0c" stroke-width="3"/>`; }
+  if(!tud){ s+=`<ellipse cx="-80" cy="8" rx="15" ry="23" fill="${sk2}"/><ellipse cx="80" cy="8" rx="15" ry="23" fill="${sk2}"/>`; }
+  // face
+  s+=`<ellipse cx="0" cy="0" rx="80" ry="98" fill="${skin}"/>`;
+  s+=`<ellipse cx="-46" cy="36" rx="15" ry="9" fill="#e86f6f" opacity=".18"/><ellipse cx="46" cy="36" rx="15" ry="9" fill="#e86f6f" opacity=".18"/>`;
+  // hair
+  const hs=o.hair||'short';
+  const cap=`M -84 -8 C -94 -98 -45 -126 0 -126 C 45 -126 94 -98 84 -8 C 79 -44 70 -62 52 -72 C 20 -60 -22 -62 -56 -74 C -73 -62 -80 -42 -84 -8 Z`;
+  if(!tud){
+    if(hs==='short'||hs==='fringe') s+=`<path d="${cap}" fill="${hairC}"/>`;
+    if(hs==='short') s+=`<path d="M -40 -108 Q 0 -122 38 -110" stroke="${shade(hairC,1.8)}" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>`;
+    if(hs==='mohawk'){
+      s+=`<path d="${cap}" fill="#4a3b35" opacity=".45"/>`;
+      s+=`<path d="M -26 -100 L -40 -160 L -16 -140 L -18 -205 L 2 -165 L 10 -225 L 22 -160 L 44 -190 L 30 -100 Q 0 -112 -26 -100 Z" fill="${o.crest||'#e1245a'}" stroke="${shade(o.crest||'#e1245a',0.7)}" stroke-width="4" stroke-linejoin="round"/>`;
+    }
+    if(hs==='grey'){ s+=`<path d="${cap}" fill="#d8d8d8"/>`; }
+  }
+  // brows
+  const by=(o.mouth==='o')?-44:-34;
+  s+=`<path d="M -52 ${by+2} Q -33 ${by-9} -14 ${by}" stroke="${tud?'#2a1b12':shade(hairC==='#18c08a'?'#1c1512':hairC,1)}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M 52 ${by+2} Q 33 ${by-9} 14 ${by}" stroke="${tud?'#2a1b12':shade(hairC==='#18c08a'?'#1c1512':hairC,1)}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  // eyes
+  for(const ex of [-32,32]){
+    if(blink){ s+=`<path d="M ${ex-15} 2 Q ${ex} 9 ${ex+15} 2" stroke="#2a1b12" stroke-width="5" fill="none" stroke-linecap="round"/>`; continue; }
+    s+=`<ellipse cx="${ex}" cy="0" rx="17" ry="13" fill="#fff"/>`;
+    if(o.iris==='pattern'){
+      s+=`<circle cx="${ex}" cy="1" r="10.5" fill="#8b3ff0"/><circle cx="${ex}" cy="1" r="10.5" fill="none" stroke="#19e3d2" stroke-width="3"/>`;
+      for(let a=0;a<8;a++){const r=a*Math.PI/4;s+=`<line x1="${ex+Math.cos(r)*4}" y1="${1+Math.sin(r)*4}" x2="${ex+Math.cos(r)*9}" y2="${1+Math.sin(r)*9}" stroke="#ffe14d" stroke-width="1.6"/>`;}
+      s+=`<circle cx="${ex}" cy="1" r="3.5" fill="#111"/>`;
+    } else {
+      s+=`<circle cx="${ex}" cy="1" r="10" fill="${o.iris||'#4a2c17'}"/><circle cx="${ex}" cy="1" r="5" fill="#111"/>`;
+    }
+    s+=`<circle cx="${ex+3.5}" cy="-3" r="3" fill="#fff"/>`;
+    if(o.female) s+=`<path d="M ${ex+(ex<0?-15:15)} -4 l ${ex<0?-7:7} -6" stroke="#2a1b12" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+  if(hs==='fringe' && !tud){
+    s+=`<path d="M -84 -50 L -74 -6 L -56 -30 L -40 -2 L -20 -28 L -2 0 L 18 -28 L 36 -4 L 54 -30 L 72 -6 L 84 -50 C 70 -70 40 -76 0 -74 C -40 -76 -70 -70 -84 -50 Z" fill="${hairC}"/>`;
+  }
+  // nose
+  s+=`<path d="M -8 24 Q 0 34 9 24" stroke="${sk2}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(o.noseRing) s+=`<circle cx="12" cy="31" r="7" fill="none" stroke="#e6b422" stroke-width="3.5"/>`;
+  // mouth
+  const m=o.mouth||'smile';
+  if(m==='smile') s+=`<path d="M -28 54 Q 0 76 28 54" stroke="#7a2e2e" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  else if(m==='grin') s+=`<path d="M -32 50 Q 0 92 32 50 Z" fill="#6b2222"/><path d="M -26 53 L 26 53 L 22 62 L -22 62 Z" fill="#fff"/>`;
+  else if(m==='o') s+=`<ellipse cx="0" cy="60" rx="11" ry="14" fill="#5a1f1f"/>`;
+  else if(m==='lip') s+=`<path d="M -24 54 Q 0 72 24 54 Q 0 62 -24 54 Z" fill="#b9474f"/>`;
+  // headwear
+  if(o.headwear==='songkok'||o.headwear==='kopiah'){
+    const pat=o.headwear==='kopiah';
+    s+=`<path d="M -82 -76 L -76 -152 Q 0 -164 76 -152 L 82 -76 Q 0 -92 -82 -76 Z" fill="${pat?'#fbf3dc':'#151515'}"/>`;
+    if(pat){
+      const cols=['#e2572b','#1d9b6c','#2f5fd0','#d9a400'];
+      for(let r=0;r<4;r++){let p='';const y=-140+r*16;for(let x=-76;x<=76;x+=12)p+=`${x},${y+((x/12)%2?7:-2)} `;s+=`<polyline points="${p}" fill="none" stroke="${cols[r]}" stroke-width="5"/>`;}
+    } else {
+      s+=`<path d="M -76 -150 Q 0 -162 76 -150" stroke="#333" stroke-width="4" fill="none"/><path d="M -80 -90 Q 0 -104 80 -90" stroke="#2c2c2c" stroke-width="5" fill="none"/>`;
+    }
+  }
+  if(tud){
+    s+=`<path fill-rule="evenodd" fill="${tc}" d="M -124 -12 A 124 144 0 1 0 124 -12 A 124 144 0 1 0 -124 -12 Z M -74 6 A 74 90 0 1 1 74 6 A 74 90 0 1 1 -74 6 Z"/>`;
+    s+=`<path d="M -122 0 Q -150 190 -200 340 L 200 340 Q 150 190 122 0 Q 0 205 -122 0 Z" fill="${tc}"/>`;
+    s+=`<path d="M -60 170 Q -40 250 -70 330 M 60 170 Q 40 250 70 330" stroke="${shade(tc,0.7)}" stroke-width="5" fill="none"/>`;
+    s+=`<path d="M -70 -60 Q 0 -100 70 -60" stroke="${shade(tc,1.35)}" stroke-width="6" fill="none" opacity=".7"/>`;
+  }
+  return `<g transform="rotate(${o.tilt||0})">${s}</g>`;
+}
+function bust(x,y,sc,o,t){ const br=Math.sin(t*2.2+(o.seed||0))*3; return `<g transform="translate(${x},${y+br}) scale(${sc})">${person(o,t)}</g>`; }
+function walker(x,y,sc,o,t,walking){
+  const ph=walking?t*9.5:0, sw=walking?Math.sin(ph):0, bob=walking?-Math.abs(Math.sin(ph))*10:0;
+  let s='';
+  const pant='#2b2f3a';
+  for(const [lx,a] of [[-62,sw*20],[62,-sw*20]]){
+    s+=`<g transform="rotate(${a} ${lx} 350)"><rect x="${lx-46}" y="330" width="92" height="380" rx="32" fill="${pant}"/><ellipse cx="${lx+16}" cy="712" rx="60" ry="26" fill="#1a1a1a"/></g>`;
+  }
+  for(const [ax,a] of [[-178,-sw*16+4],[178,sw*16-4]]){
+    s+=`<g transform="rotate(${a} ${ax} 190)"><rect x="${ax-36}" y="165" width="72" height="250" rx="34" fill="${o.shirtColor}"/><circle cx="${ax}" cy="418" r="30" fill="${o.skin}"/></g>`;
+  }
+  s+=`<rect x="-150" y="300" width="300" height="95" rx="30" fill="${pant}"/>`;
+  s+=person(o,t);
+  s+=`<rect x="-175" y="326" width="350" height="22" rx="6" fill="#1b1b1b"/><rect x="-18" y="324" width="36" height="26" rx="4" fill="#c9a227"/>`;
+  return `<g transform="translate(${x},${y+bob}) scale(${sc})">${s}</g>`;
+}
+
+/* ---------------- UI pieces ---------------- */
+function badge(x,y,r,kind,p){
+  if(p<=0) return '';
+  const col=kind==='ok'?C.green:(kind==='no'?C.red:C.gold2);
+  let g=`<circle r="${r}" fill="${col}" stroke="#fff" stroke-width="${r*0.14}"/>`;
+  if(kind==='ok') g+=`<path d="M ${-r*.45} ${r*.02} L ${-r*.12} ${r*.34} L ${r*.48} ${-r*.32}" stroke="#fff" stroke-width="${r*.2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if(kind==='no') g+=`<path d="M ${-r*.36} ${-r*.36} L ${r*.36} ${r*.36} M ${r*.36} ${-r*.36} L ${-r*.36} ${r*.36}" stroke="#fff" stroke-width="${r*.2}" stroke-linecap="round"/>`;
+  else g+=`<text y="${r*.36}" text-anchor="middle" font-size="${r*1.1}" font-weight="900" fill="#fff" font-family="Inter">i</text>`;
+  return `<g transform="translate(${x},${y}) scale(${p})" filter="url(#sh)">${g}</g>`;
+}
+function tag(x,y,kind,title,sub,p){
+  if(p<=0) return '';
+  const col=kind==='ok'?C.green:C.red, bg=kind==='ok'?C.greenL:C.redL;
+  const w=Math.max(title.length*17, (sub||'').length*13.5)+56;
+  return `<g transform="translate(${x},${y}) scale(${p})" opacity="${clamp(p)}" filter="url(#sh)"><rect x="${-w/2}" y="-34" width="${w}" height="${sub?78:56}" rx="14" fill="${bg}" stroke="${col}" stroke-width="3"/>
+  <text y="${sub?0:4}" text-anchor="middle" font-size="27" font-weight="900" fill="${col}" letter-spacing="1">${esc(title)}</text>
+  ${sub?`<text y="32" text-anchor="middle" font-size="23" font-weight="600" fill="${col}">${esc(sub)}</text>`:''}</g>`;
+}
+function card(x,y,w,kind,lines,p){
+  if(p<=0) return '';
+  const h=lines.length>1?128:96;
+  let s=`<g transform="translate(${x+(1-eo(clamp(p)))*80},${y})" opacity="${clamp(p*1.5)}"><rect width="${w}" height="${h}" rx="20" fill="#fff" stroke="${kind==='ok'?C.green:kind==='no'?C.red:C.gold2}" stroke-opacity=".45" stroke-width="3" filter="url(#sh)"/>`;
+  s+=`<rect x="0" y="0" width="12" height="${h}" rx="6" fill="${kind==='ok'?C.green:kind==='no'?C.red:C.gold2}"/>`;
+  s+=badge(66,h/2,30,kind,clamp(back(clamp(p))));
+  lines.forEach((l,i)=>{ s+=`<text x="118" y="${h/2+12-(lines.length-1)*21+i*42}" font-size="33" font-weight="${i==0?800:600}" fill="${i==0?C.ink:'#4b5563'}">${esc(l)}</text>`;});
+  return s+'</g>';
+}
+function titleBar(num,title,lt){
+  const p=eo(lin(lt,0.05,0.55)); const w=title.length*33+170;
+  return `<g transform="translate(${-w+(w+70)*p},52)"><rect width="${w}" height="96" rx="18" fill="${C.navy}" filter="url(#sh)"/><rect x="${w-18}" width="18" height="96" fill="${C.gold}" rx="4"/>
+   <circle cx="58" cy="48" r="32" fill="${C.gold}"/><text x="58" y="62" text-anchor="middle" font-size="40" font-weight="900" fill="${C.navy}">${num}</text>
+   <text x="110" y="64" font-size="48" font-weight="800" fill="#fff" letter-spacing="1">${esc(title)}</text></g>`;
+}
+function header(){
+  return `<g opacity=".95"><image href="${JATA}" x="1650" y="34" width="120" height="90"/><text x="1630" y="72" text-anchor="end" font-size="22" font-weight="800" fill="${C.navy}" letter-spacing="2">JPN NEGERI JOHOR</text><text x="1630" y="102" text-anchor="end" font-size="20" font-weight="600" fill="${C.gold2}" letter-spacing="1">Panduan Kad Pengenalan</text></g>`;
+}
+function contentBg(t){
+  let s=`<rect width="${W}" height="${H}" fill="${C.cream}"/>`;
+  s+=`<circle cx="${1750+Math.sin(t*.4)*20}" cy="900" r="320" fill="${C.gold}" opacity=".10"/><circle cx="${120+Math.cos(t*.3)*20}" cy="120" r="220" fill="${C.navy}" opacity=".05"/>`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#dots)"/>`;
+  return s+header();
+}
+function viewfinder(id,x,y,w,h,inner,t,bgInner){
+  let s=`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="30"/></clipPath>`;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="30" fill="${C.sky}" filter="url(#sh)"/>`;
+  s+=`<g clip-path="url(#${id})">${bgInner||''}${inner}</g>`;
+  const L=60,m=26;
+  const br=(cx,cy,dx,dy)=>`<path d="M ${cx} ${cy+dy*L} L ${cx} ${cy} L ${cx+dx*L} ${cy}" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  s+=br(x+m,y+m,1,1)+br(x+w-m,y+m,-1,1)+br(x+m,y+h-m,1,-1)+br(x+w-m,y+h-m,-1,-1);
+  const on=(Math.floor(t*1.6)%2)==0;
+  s+=`<circle cx="${x+70}" cy="${y+70}" r="10" fill="${C.red}" opacity="${on?1:.25}"/><text x="${x+90}" y="${y+79}" font-size="24" font-weight="800" fill="#fff" opacity=".9">REC</text>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="30" fill="none"/>`+s;
+}
+function sparkles(cx,cy,t,t0,n=10,R=260){
+  const p=lin(t,t0,t0+0.8); if(p<=0||p>=1) return '';
+  let s='';
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+i;const r=R*eo(p)*(0.6+0.4*((i*37)%10)/10);const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;const sz=(1-p)*26;
+    s+=`<path transform="translate(${x},${y})" d="M 0 ${-sz} L ${sz*.25} ${-sz*.25} L ${sz} 0 L ${sz*.25} ${sz*.25} L 0 ${sz} L ${-sz*.25} ${sz*.25} L ${-sz} 0 L ${-sz*.25} ${-sz*.25} Z" fill="${i%2?C.gold:'#fff'}"/>`;}
+  const fl=1-Math.abs(p-0.15)/0.15; if(fl>0) s+=`<circle cx="${cx}" cy="${cy}" r="${R*0.9}" fill="#fff" opacity="${clamp(fl)*0.85}"/>`;
+  return s;
+}
+function bubble(x,y,text,p,dir=-1){
+  if(p<=0) return '';
+  const w=text.length*19+70;
+  return `<g transform="translate(${x},${y}) scale(${p})" filter="url(#sh)"><rect x="${-w/2}" y="-50" width="${w}" height="84" rx="40" fill="#fff"/><path d="M ${dir*30} 30 L ${dir*60} 70 L ${dir*-5} 32 Z" fill="#fff"/><text y="6" text-anchor="middle" font-size="34" font-weight="700" fill="${C.ink}">${esc(text)}</text></g>`;
+}
+
+/* ---------------- scenes ---------------- */
+const AMIR={skin:'#c98b5e',hairColor:'#1c1512',shirt:'collar',shirtColor:'#1d3466',mouth:'smile',seed:0.3};
+const P=(base,over)=>Object.assign({},base,over);
+const VF={x:120,y:180,w:780,h:740}; const BX=VF.x+VF.w/2, BY=VF.y+330, BS=1.18;
+
+const scenes={
+intro(t,lt,s){
+  let g=`<defs><radialGradient id="ig" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a4a8a"/><stop offset="1" stop-color="${C.navy2}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#ig)"/>`;
+  let rays='';for(let i=0;i<18;i++){rays+=`<path d="M 0 0 L ${Math.cos(i/18*Math.PI*2)*1600} ${Math.sin(i/18*Math.PI*2)*1600} L ${Math.cos((i+.45)/18*Math.PI*2)*1600} ${Math.sin((i+.45)/18*Math.PI*2)*1600} Z" fill="${C.gold}"/>`;}
+  g+=`<g transform="translate(960,330) rotate(${lt*6})" opacity="${.07*fade(lt,0,.6)}">${rays}</g>`;
+  g+=`<rect y="0" width="${W}" height="14" fill="${C.red}"/><rect y="14" width="${W}" height="8" fill="${C.gold}"/>`;
+  const jp=pop(lt,0.15,0.7);
+  g+=`<g transform="translate(960,320) scale(${jp})"><image href="${JATA}" x="-260" y="-195" width="520" height="390"/></g>`;
+  g+=`<text x="960" y="590" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="8" fill="${C.gold}" opacity="${fade(lt,0.6)}">PANDUAN PEMOHON KAD PENGENALAN</text>`;
+  const tp=pop(lt,0.8,0.5);
+  g+=`<g transform="translate(960,690) scale(${tp})"><rect x="-760" y="-72" width="1520" height="144" rx="26" fill="${C.gold}" filter="url(#sh)"/><text y="28" text-anchor="middle" font-size="76" font-weight="900" fill="${C.navy2}">TATACARA PENGAMBILAN GAMBAR</text></g>`;
+  g+=`<text x="960" y="840" text-anchor="middle" font-size="36" font-weight="600" fill="#fff" opacity="${fade(lt,1.1)}">Jabatan Pendaftaran Negara Negeri Johor</text>`;
+  for(let i=0;i<7;i++){const a=(lt*1.5+i*0.9)%2; const x=[200,360,520,1400,1560,1720,250][i], y=[160,420,250,200,430,280,520][i]; const sz=a<1?Math.sin(a*Math.PI)*18:0;
+    g+=`<path transform="translate(${x},${y})" d="M 0 ${-sz} L ${sz*.25} ${-sz*.25} L ${sz} 0 L ${sz*.25} ${sz*.25} L 0 ${sz} L ${-sz*.25} ${sz*.25} L ${-sz} 0 L ${-sz*.25} ${-sz*.25} Z" fill="#fff" opacity=".8"/>`;}
+  return g;
+},
+datang(t,lt,s){
+  const ev=s.ev; let g=`<rect width="${W}" height="${H}" fill="#f3ede0"/>`;
+  g+=`<rect y="740" width="${W}" height="340" fill="#d9cdb6"/>`;
+  for(let i=0;i<12;i++) g+=`<line x1="${i*180-100}" y1="740" x2="${i*240-500}" y2="1080" stroke="#c9bb9f" stroke-width="3"/>`;
+  g+=`<line x1="0" y1="860" x2="${W}" y2="860" stroke="#c9bb9f" stroke-width="3"/>`;
+  g+=`<rect y="700" width="${W}" height="40" fill="#cfc2a8"/>`;
+  // windows
+  for(let i=0;i<3;i++) g+=`<rect x="${90+i*260}" y="160" width="210" height="300" rx="12" fill="#cfe3f5" stroke="#fff" stroke-width="12"/><line x1="${195+i*260}" y1="160" x2="${195+i*260}" y2="460" stroke="#fff" stroke-width="8"/>`;
+  // sign
+  g+=`<rect x="1130" y="110" width="680" height="120" rx="16" fill="${C.navy}" filter="url(#sh)"/><rect x="1130" y="206" width="680" height="24" fill="${C.gold}"/><text x="1470" y="185" text-anchor="middle" font-size="50" font-weight="900" fill="#fff" letter-spacing="3">KAUNTER PENDAFTARAN</text>`;
+  // officer
+  g+=bust(1470,470,0.78,{skin:'#d4a07a',headwear:'tudung',tudungColor:'#22325e',shirt:'uniform',shirtColor:'#2e4374',mouth:'smile',female:true,seed:1.1},t);
+  // counter
+  g+=`<rect x="1100" y="560" width="760" height="300" rx="10" fill="${C.navy}"/><rect x="1080" y="540" width="800" height="36" rx="8" fill="#f8f8f8"/><rect x="1100" y="700" width="760" height="14" fill="${C.gold}"/>`;
+  g+=`<g transform="translate(1250,505)"><rect x="-55" y="-45" width="110" height="80" rx="12" fill="#222"/><circle r="26" fill="#444" stroke="#888" stroke-width="5"/><circle r="10" fill="#6aa9ff"/><rect x="20" y="-60" width="26" height="16" rx="4" fill="#222"/></g>`;
+  // amir walking
+  const arrive=s.vo_start+1.6; const wp=eio(lin(t,s.start,arrive)); const ax=-300+(780+300)*wp; const walking=t<arrive;
+  g+=`<ellipse cx="${ax}" cy="1010" rx="${150}" ry="22" fill="#000" opacity=".12"/>`;
+  g+=walker(ax,520,0.66,P(AMIR,{mouth:walking?'smile':'grin'}),t,walking);
+  const np=pop(t,ev.name,0.45);
+  if(np>0) g+=`<g transform="translate(${ax},350) scale(${np})"><rect x="-110" y="-46" width="220" height="80" rx="40" fill="${C.gold}" filter="url(#sh)"/><text y="12" text-anchor="middle" font-size="44" font-weight="900" fill="${C.navy}">Amir</text></g>`;
+  g+=bubble(1500,250+0,'Silakan, ikut panduan ya!',pop(t,ev.bubble,0.45),-1);
+  return g;
+},
+asas(t,lt,s){
+  const ev=s.ev; let g=contentBg(t)+titleBar(1,'KEPERLUAN ASAS',lt);
+  const sat=lin(t,ev.c1,ev.c1+0.6); const clutter=1-lin(t,ev.c2,ev.c2+0.5);
+  const tilt=9*(1-eo(lin(t,ev.c4-0.1,ev.c4+0.5)))+Math.sin(t*3)*1.5*(1-lin(t,ev.c4-0.1,ev.c4+0.5));
+  let bgI=`<g opacity="${clutter}"><rect x="${VF.x}" y="${VF.y}" width="${VF.w}" height="${VF.h}" fill="#e9d8b8"/>`;
+  for(let i=0;i<6;i++) bgI+=`<rect x="${VF.x+30+i*125}" y="${VF.y+120}" width="${90}" height="${150+((i*53)%90)}" fill="${['#c0392b','#2e86de','#27ae60','#8e44ad','#f39c12','#16a085'][i]}"/>`;
+  bgI+=`<rect x="${VF.x}" y="${VF.y+380}" width="${VF.w}" height="20" fill="#8d6e4a"/><circle cx="${VF.x+640}" cy="${VF.y+500}" r="80" fill="#3f8f3a"/></g>`;
+  const inner=`<g filter="url(#sat${uid})">${bust(BX,BY+40,BS,P(AMIR,{tilt:tilt}),t)}</g>`;
+  g+=`<filter id="sat${uid}"><feColorMatrix type="saturate" values="${sat}"/></filter>`;
+  g+=`<g><filter id="satb${uid}"><feColorMatrix type="saturate" values="${sat}"/></filter></g>`;
+  g+=`<g filter="url(#satb${uid})">${viewfinder('vfa',VF.x,VF.y,VF.w,VF.h,inner,t,bgI)}</g>`;
+  uid++;
+  // guides
+  const gp=eo(lin(t,ev.guide-0.3,ev.guide+0.4));
+  if(gp>0){
+    const top=BY+40-126*BS, chin=BY+40+98*BS, x0=VF.x+40, x1=x0+(VF.w-80)*gp;
+    g+=`<line x1="${x0}" y1="${top}" x2="${x1}" y2="${top}" stroke="${C.gold2}" stroke-width="5" stroke-dasharray="16 10"/><line x1="${x0}" y1="${chin}" x2="${x1}" y2="${chin}" stroke="${C.gold2}" stroke-width="5" stroke-dasharray="16 10"/>`;
+    g+=`<g opacity="${gp}"><rect x="${VF.x+VF.w-230}" y="${top-50}" width="200" height="40" rx="10" fill="${C.gold}"/><text x="${VF.x+VF.w-130}" y="${top-21}" text-anchor="middle" font-size="24" font-weight="800" fill="${C.navy}">ATAS KEPALA</text>
+    <rect x="${VF.x+VF.w-230}" y="${chin+10}" width="200" height="40" rx="10" fill="${C.gold}"/><text x="${VF.x+VF.w-130}" y="${chin+39}" text-anchor="middle" font-size="24" font-weight="800" fill="${C.navy}">DAGU</text>
+    <line x1="${VF.x+130}" y1="${top+12}" x2="${VF.x+130}" y2="${chin-12}" stroke="${C.navy}" stroke-width="6" marker-start="url(#ar)" marker-end="url(#ar)"/></g>`;
+  }
+  const cx=980,cw=840;
+  g+=card(cx,250,cw,'ok',['Gambar berwarna'],lin(t,ev.c1,ev.c1+0.45));
+  g+=card(cx,375,cw,'ok',['Latar belakang kosong'],lin(t,ev.c2,ev.c2+0.45));
+  g+=card(cx,500,cw,'ok',['Muka penuh','Dari dagu hingga atas kepala'],lin(t,ev.c3,ev.c3+0.45));
+  g+=card(cx,657,cw,'ok',['Kedudukan tegak'],lin(t,ev.c4,ev.c4+0.45));
+  g+=`<g opacity="${fade(t,ev.c4+0.6)}">${card(cx,782,cw,'info',['Penutup kepala ikut agama / adat','Asalkan tidak menutup rupa muka'],1)}</g>`;
+  return g;
+},
+pakaian(t,lt,s){
+  const ev=s.ev; let g=contentBg(t)+titleBar(2,'PAKAIAN & PENAMPILAN',lt);
+  const fixed=t>=ev.fix+0.12;
+  const wrong=P(AMIR,{shirt:'tee',shirtColor:'#ff7a2f',chain:true,hair:'fringe',mouth:t>=ev.x1?'o':'smile'});
+  const right=P(AMIR,{mouth:'grin'});
+  let inner=bust(BX,BY+40,BS,fixed?right:wrong,t);
+  if(!fixed){
+    inner+=badge(BX+95,BY+40+206*BS,40,'no',pop(t,ev.x1));
+    inner+=tag(BX-215,BY+40+150*BS,'no','TIDAK','Rantai di luar baju',pop(t,ev.x1+0.1));
+    inner+=badge(BX+150,BY+40-50*BS,40,'no',pop(t,ev.x2));
+    inner+=tag(BX+205,BY-115,'no','TIDAK','Rambut tutup dahi',pop(t,ev.x2+0.1));
+  } else {
+    inner+=badge(VF.x+VF.w-90,VF.y+90,52,'ok',pop(t,ev.fix+0.35));
+    inner+=tag(BX,VF.y+VF.h-70,'ok','DIBENARKAN','Pakaian sopan & kemas',pop(t,ev.fix+0.45));
+  }
+  inner+=sparkles(BX,BY+60,t,ev.fix-0.1,12,300);
+  g+=viewfinder('vfp',VF.x,VF.y,VF.w,VF.h,inner,t);
+  const cx=980,cw=840;
+  g+=card(cx,250,cw,'ok',['Pakaian sopan','Warna gelap digalakkan'],lin(t,ev.card1,ev.card1+0.45));
+  g+=card(cx,405,cw,'info',['Pakaian seragam','Hanya bagi anggota ATM'],lin(t,ev.card1+1.0,ev.card1+1.45));
+  g+=card(cx,560,cw,'no',['Rantai di luar baju','Lelaki tidak dibenarkan'],lin(t,ev.x1,ev.x1+0.45));
+  g+=card(cx,715,cw,'no',['Rambut menutup dahi','Menyukarkan pengecaman muka'],lin(t,ev.x2,ev.x2+0.45));
+  return g;
+},
+aksesori(t,lt,s){
+  const ev=s.ev; let g=contentBg(t)+titleBar(3,'AKSESORI & KANTA LEKAP',lt);
+  const fixed=t>=ev.fix+0.12;
+  const o=fixed?P(AMIR,{mouth:'grin'}):P(AMIR,{iris:'pattern',noseRing:true,mouth:t>=ev.x2?'o':'smile',seed:2.0});
+  const y0=BY+40;
+  let inner=bust(BX,y0,BS,o,t);
+  if(!fixed){
+    const mp=pop(t,ev.x1,0.5);
+    if(mp>0){
+      const ex=BX+32*BS, ey=y0+1*BS, mx=VF.x+VF.w-175, my=VF.y+190;
+      inner+=`<line x1="${ex}" y1="${ey}" x2="${mx}" y2="${my}" stroke="#fff" stroke-width="5" opacity="${clamp(mp)}"/>`;
+      inner+=`<clipPath id="mag"><circle cx="${mx}" cy="${my}" r="${120*mp}"/></clipPath><g clip-path="url(#mag)"><rect x="${mx-130}" y="${my-130}" width="260" height="260" fill="${o.skin}"/><g transform="translate(${mx},${my}) scale(4.2) translate(${-ex},${-ey})">${bust(BX,y0,BS,P(o,{seed:2.0}),t)}</g></g>`;
+      inner+=`<circle cx="${mx}" cy="${my}" r="${120*mp}" fill="none" stroke="#fff" stroke-width="12"/>`;
+      inner+=badge(mx+95,my-90,36,'no',pop(t,ev.x1+0.25));
+    }
+    inner+=badge(BX+15*BS+110,y0+31*BS+40,40,'no',pop(t,ev.x2));
+    inner+=tag(BX-200,y0+290,'no','TIDAK','Kanta lekap bercorak',pop(t,ev.x1+0.3));
+    inner+=tag(BX+190,y0+180,'no','TIDAK','Subang di hidung',pop(t,ev.x2+0.1));
+  } else {
+    inner+=badge(VF.x+VF.w-90,VF.y+90,52,'ok',pop(t,ev.fix+0.35));
+    inner+=tag(BX,VF.y+VF.h-70,'ok','DIBENARKAN','Mata asli, tiada aksesori',pop(t,ev.fix+0.45));
+  }
+  inner+=sparkles(BX,BY+60,t,ev.fix-0.1,12,300);
+  g+=viewfinder('vfk',VF.x,VF.y,VF.w,VF.h,inner,t);
+  const cx=980,cw=840;
+  g+=card(cx,250,cw,'no',['Kanta lekap bercorak','Atau berwarna bukan semula jadi'],lin(t,ev.x1,ev.x1+0.45));
+  g+=card(cx,405,cw,'no',['Aksesori keterlaluan','Subang di hidung, kening, bibir'],lin(t,ev.x2,ev.x2+0.45));
+  g+=card(cx,560,cw,'info',['Rantai & subang','Dibenarkan untuk wanita sahaja'],lin(t,ev.fix,ev.fix+0.45));
+  return g;
+},
+tudung(t,lt,s){
+  const ev=s.ev; let g=contentBg(t)+titleBar(4,'TUDUNG / PENUTUP KEPALA',lt);
+  const A={x:120,y:180,w:820,h:740}, B={x:980,y:180,w:820,h:740};
+  const ap=eo(lin(lt,0.2,0.7));
+  let ia=`<g opacity="${ap}" transform="translate(0,${(1-ap)*60})">${bust(A.x+A.w/2,A.y+370,1.12,{skin:'#d9a27a',headwear:'tudung',tudungColor:'#1f2c55',shirt:'plain',shirtColor:'#6b2140',mouth:'smile',female:true,seed:0.7},t)}</g>`;
+  ia+=`<g opacity="${ap}"><rect x="${A.x+30}" y="${A.y+100}" width="170" height="52" rx="26" fill="${C.navy}"/><text x="${A.x+115}" y="${A.y+136}" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">Aina</text></g>`;
+  ia+=badge(A.x+A.w-90,A.y+90,52,'ok',pop(t,ev.ok1));
+  ia+=tag(A.x+A.w/2,A.y+A.h-80,'ok','DIBENARKAN','Tudung wanita Islam, muka jelas',pop(t,ev.ok1+0.15));
+  g+=viewfinder('vfta',A.x,A.y,A.w,A.h,ia,t);
+  const bp=eo(lin(t,ev.x1-0.6,ev.x1-0.1));
+  const fixed=t>=ev.fix+0.12;
+  let ib=`<g opacity="${bp}" transform="translate(0,${(1-bp)*60})">${bust(B.x+B.w/2,B.y+400,1.08,P(AMIR,{headwear:fixed?'songkok':'kopiah',mouth:fixed?'grin':(t>=ev.x1?'o':'smile')}),t)}</g>`;
+  if(bp>0) ib+=`<g opacity="${bp}"><rect x="${B.x+30}" y="${B.y+100}" width="170" height="52" rx="26" fill="${C.navy}"/><text x="${B.x+115}" y="${B.y+136}" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">Amir</text></g>`;
+  if(!fixed){ ib+=badge(B.x+B.w-90,B.y+90,52,'no',pop(t,ev.x1)); ib+=tag(B.x+B.w/2,B.y+B.h-80,'no','TIDAK','Kopiah bercorak',pop(t,ev.x1+0.15)); }
+  else { ib+=badge(B.x+B.w-90,B.y+90,52,'ok',pop(t,ev.fix+0.3)); ib+=tag(B.x+B.w/2,B.y+B.h-80,'ok','DIBENARKAN','Songkok gelap, tidak bercorak',pop(t,ev.fix+0.4)); }
+  ib+=sparkles(B.x+B.w/2,B.y+300,t,ev.fix-0.1,12,260);
+  g+=viewfinder('vftb',B.x,B.y,B.w,B.h,ib,t);
+  return g;
+},
+rambut(t,lt,s){
+  const ev=s.ev; let g=contentBg(t)+titleBar(5,'RAMBUT',lt);
+  const fixed=t>=ev.fix+0.12, mohawk=t>=ev.x2-0.15;
+  const o=fixed?P(AMIR,{mouth:'grin'}):(mohawk?P(AMIR,{hair:'mohawk',crest:'#e1245a',mouth:'o',seed:1.5}):P(AMIR,{hairColor:'#18c08a',mouth:t>=ev.x1?'o':'smile',seed:1.5}));
+  let inner=bust(BX,BY+60,BS,o,t);
+  if(!fixed){
+    inner+=sparkles(BX,BY-80,t,ev.x2-0.2,8,180);
+    if(!mohawk){ inner+=badge(BX+150,BY-60,40,'no',pop(t,ev.x1)); inner+=tag(BX,VF.y+VF.h-70,'no','TIDAK','Warna rambut ekstrem',pop(t,ev.x1+0.1)); }
+    else { inner+=badge(BX+150,BY-120,40,'no',pop(t,ev.x2)); inner+=tag(BX,VF.y+VF.h-70,'no','TIDAK','Fesyen punk / mohawk',pop(t,ev.x2+0.1)); }
+  } else {
+    inner+=badge(VF.x+VF.w-90,VF.y+90,52,'ok',pop(t,ev.fix+0.35));
+    inner+=tag(BX,VF.y+VF.h-70,'ok','DIBENARKAN','Warna rambut semula jadi',pop(t,ev.fix+0.45));
+  }
+  inner+=sparkles(BX,BY+60,t,ev.fix-0.1,12,300);
+  g+=viewfinder('vfr',VF.x,VF.y,VF.w,VF.h,inner,t);
+  const cx=980,cw=840;
+  g+=card(cx,250,cw,'ok',['Warna rambut semula jadi'],lin(lt,0.5,0.95));
+  g+=card(cx,375,cw,'no',['Warna terang / ekstrem'],lin(t,ev.x1,ev.x1+0.45));
+  g+=card(cx,500,cw,'no',['Fesyen keterlaluan','Seperti punk atau mohawk'],lin(t,ev.x2,ev.x2+0.45));
+  g+=card(cx,655,cw,'ok',['Uban / inai atas uban','Boleh dipertimbangkan'],lin(t,ev.fix,ev.fix+0.45));
+  return g;
+},
+siap(t,lt,s){
+  const ev=s.ev; let g=contentBg(t);
+  const shot=t>=ev.flash+0.08;
+  const o=P(AMIR,{mouth:'grin'});
+  if(!shot){
+    g+=viewfinder('vfs',VF.x,VF.y,VF.w,VF.h,bust(BX,BY+40,BS,o,t),t);
+    g+=`<text x="${BX}" y="${VF.y-30}" text-anchor="middle" font-size="44" font-weight="900" fill="${C.navy}">Senyum... 3, 2, 1!</text>`;
+  } else {
+    const p=eo(lin(t,ev.flash+0.1,ev.flash+0.9));
+    const rot=-5*p, sc=1-0.12*p;
+    g+=`<g transform="translate(${BX},${VF.y+VF.h/2}) rotate(${rot}) scale(${sc})"><rect x="-370" y="-400" width="740" height="840" rx="10" fill="#fff" filter="url(#sh)"/>
+      <clipPath id="pol"><rect x="-330" y="-360" width="660" height="660"/></clipPath><rect x="-330" y="-360" width="660" height="660" fill="${C.sky}"/>
+      <g clip-path="url(#pol)">${bust(0,-60,1.12,o,t)}</g>
+      <text x="0" y="388" text-anchor="middle" font-size="44" font-weight="800" fill="${C.navy}" font-style="italic">Gambar Amir</text></g>`;
+    const sp=pop(t,ev.flash+0.7,0.45);
+    if(sp>0) g+=`<g transform="translate(${BX+215},${VF.y+VF.h-185}) rotate(-12) scale(${2-sp})" opacity="${clamp(sp)}"><rect x="-210" y="-55" width="420" height="110" rx="14" fill="none" stroke="${C.green}" stroke-width="9"/><text y="22" text-anchor="middle" font-size="58" font-weight="900" fill="${C.green}" letter-spacing="4">LULUS ✓</text></g>`;
+  }
+  const hp=eo(lin(t,ev.r1-0.5,ev.r1));
+  g+=`<g opacity="${hp}" transform="translate(${(1-hp)*60},0)"><rect x="980" y="215" width="840" height="110" rx="22" fill="${C.navy}"/><path d="M 1040 300 L 1075 240 L 1110 300 Z" fill="${C.gold}"/><text x="1075" y="293" text-anchor="middle" font-size="40" font-weight="900" fill="${C.navy}">!</text><text x="1135" y="288" font-size="50" font-weight="900" fill="${C.gold}" letter-spacing="2">PERINGATAN RINGKAS</text></g>`;
+  const cx=980,cw=840;
+  g+=card(cx,360,cw,'ok',['Wajah mesti jelas'],lin(t,ev.r1,ev.r1+0.45));
+  g+=card(cx,485,cw,'ok',['Pakaian kemas dan sopan'],lin(t,ev.r2,ev.r2+0.45));
+  g+=card(cx,610,cw,'ok',['Elakkan aksesori berlebihan'],lin(t,ev.r3,ev.r3+0.45));
+  g+=card(cx,735,cw,'ok',['Imej ikut jantina asal'],lin(t,ev.r4,ev.r4+0.45));
+  const fl=lin(t,ev.flash,ev.flash+0.55); if(fl>0&&fl<1) g+=`<rect width="${W}" height="${H}" fill="#fff" opacity="${fl<0.12?fl/0.12:1-(fl-0.12)/0.88}"/>`;
+  return g;
+},
+outro(t,lt,s){
+  let g=`<defs><radialGradient id="og" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#2a4a8a"/><stop offset="1" stop-color="${C.navy2}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#og)"/>`;
+  g+=`<rect y="${H-22}" width="${W}" height="8" fill="${C.gold}"/><rect y="${H-14}" width="${W}" height="14" fill="${C.red}"/>`;
+  const jp=pop(lt,0.1,0.6);
+  g+=`<g transform="translate(960,250) scale(${jp})"><image href="${JATA}" x="-200" y="-150" width="400" height="300"/></g>`;
+  const a=fade(lt,0.5), b=fade(lt,0.8), c=fade(lt,1.1);
+  g+=`<g opacity="${a}"><line x1="240" y1="470" x2="560" y2="470" stroke="${C.gold}" stroke-width="4"/><line x1="1360" y1="470" x2="1680" y2="470" stroke="${C.gold}" stroke-width="4"/>
+     <text x="960" y="484" text-anchor="middle" font-size="42" font-weight="800" letter-spacing="6" fill="${C.gold}">BAHAGIAN KAD PENGENALAN</text>
+     <text x="960" y="560" text-anchor="middle" font-size="54" font-weight="900" letter-spacing="3" fill="#fff">JABATAN PENDAFTARAN NEGARA NEGERI JOHOR</text></g>`;
+  const item=(x,ic,txt)=>`<g transform="translate(${x},700)"><circle r="40" fill="#fff"/><text y="14" text-anchor="middle" font-size="40" font-family="DejaVu Sans" fill="${C.navy}">${ic}</text><text x="62" y="14" font-size="38" font-weight="700" fill="#fff">${txt}</text></g>`;
+  g+=`<g opacity="${b}">${item(170,'☎','07 234 1690 / 07 234 1691')}${item(840,'@','jpnjohor.official')}${item(1330,'✉','pppjb@jpn.gov.my')}</g>`;
+  g+=`<text x="960" y="860" text-anchor="middle" font-size="28" font-style="italic" fill="#c9d4ea" opacity="${c}">Rujukan: Peraturan 2, PPN 1990 &amp; Arahan Jabatan Bil. 10/2018</text>`;
+  return g;
+}
+};
+
+function subtitles(t){
+  let out='';
+  for(const s of TL.scenes){ for(const [a,b,txt] of (s.chunks||[])){
+    if(t>=a-0.05 && t<b+0.1){ const o=Math.min(fade(t,a-0.05,0.15),1-lin(t,b-0.05,b+0.1));
+      const w=Math.min(1800,txt.length*20.5+90);
+      out+=`<g opacity="${o}"><rect x="${960-w/2}" y="958" width="${w}" height="76" rx="38" fill="${C.navy2}" opacity=".9"/><text x="960" y="1008" text-anchor="middle" font-size="38" font-weight="600" fill="#fff">${esc(txt)}</text></g>`; } } }
+  return out;
+}
+function transition(t){
+  let out='';
+  for(const s of TL.scenes.slice(1)){ const B=s.start; const p=lin(t,B-0.32,B+0.32); if(p<=0||p>=1) continue;
+    const PW=2600, L=W+50-eio(p)*(W+50+PW+350);
+    out+=`<polygon points="${L+300},0 ${L+300+PW},0 ${L+PW},${H} ${L},${H}" fill="${C.navy}"/><polygon points="${L+260},0 ${L+300},0 ${L},${H} ${L-40},${H}" fill="${C.gold}"/><polygon points="${L+PW+300},0 ${L+PW+340},0 ${L+PW+40},${H} ${L+PW},${H}" fill="${C.gold}"/>`;
+    out+=`<g transform="translate(${L+PW/2+150},540)" opacity="${1-Math.abs(p-0.5)*3}"><image href="${JATA}" x="-110" y="-82" width="220" height="165"/></g>`;
+  }
+  return out;
+}
+const DEFS=`<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0b1a3a" flood-opacity=".22"/></filter>
+<pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="${C.navy}" opacity=".07"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${C.navy}"/></marker></defs>`;
+function render(t){
+  uid=0;
+  let sc=TL.scenes[0]; for(const s of TL.scenes) if(t>=s.start) sc=s;
+  let g=DEFS+scenes[sc.id](t,t-sc.start,sc);
+  g+=subtitles(t)+transition(t);
+  g+=`<rect x="0" y="${H-6}" width="${W*t/TL.total}" height="6" fill="${C.gold}" opacity=".9"/>`;
+  document.getElementById('stage').innerHTML=g;
+}
+window.render=render; render(0);
+</script></body></html>
