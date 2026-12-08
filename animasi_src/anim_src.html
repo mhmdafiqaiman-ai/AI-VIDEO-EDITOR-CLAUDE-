@@ -49,6 +49,7 @@ function person(o,t){
   }
   if(o.chain){ s+=`<path d="M -58 142 Q 0 262 58 142" fill="none" stroke="#e6b422" stroke-width="7"/><path d="M -58 142 Q 0 262 58 142" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="4 8"/><circle cx="0" cy="206" r="15" fill="#e6b422" stroke="#a87b0c" stroke-width="3"/>`; }
   if(!tud){ s+=`<ellipse cx="-80" cy="8" rx="15" ry="23" fill="${sk2}"/><ellipse cx="80" cy="8" rx="15" ry="23" fill="${sk2}"/>`; }
+  if(!tud && ['short','fringe','grey','mohawk'].includes(o.hair||'short')) s+=`<ellipse cx="0" cy="-30" rx="84" ry="90" fill="${(o.hair||'short')==='mohawk'?shade(skin,0.62):hairC}"/>`;
   // face
   s+=`<ellipse cx="0" cy="0" rx="80" ry="98" fill="${skin}"/>`;
   s+=`<ellipse cx="-46" cy="36" rx="15" ry="9" fill="#e86f6f" opacity=".18"/><ellipse cx="46" cy="36" rx="15" ry="9" fill="#e86f6f" opacity=".18"/>`;
