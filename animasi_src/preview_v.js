@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const errs=[]; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
+  await p.goto('file://' + __dirname + '/anim_v.html');
+  const times = process.argv.slice(2).map(Number);
+  for (const t of times) { await p.evaluate(t => render(t), t); await p.screenshot({ path: `v_${t}.png` }); }
+  console.log(errs.length ? errs.join('\n') : 'no errors');
+  await b.close();
+})();
