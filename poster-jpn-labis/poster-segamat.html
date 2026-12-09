@@ -83,14 +83,12 @@
   /* Susunan 3 kad: 01 | 02, kemudian 03 lebar */
   .cards { position: absolute; left: 24px; right: 22px; top: 588px; height: 670px;
            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; align-content: space-between; column-gap: 18px; row-gap: 22px; padding-top: 6px; }
-  .cards .card { position: relative; padding: 84px 14px 24px 36px; }
+  .cards .card { position: relative; padding: 75px 12px 14px 36px; }
   .cards .card ul { position: static; }
-  .cards .card li { font-size: 20.5px; line-height: 27px; letter-spacing: -.01em; margin-bottom: 15px; }
+  .cards .card li { font-size: 18.4px; line-height: 24px; letter-spacing: -.012em; margin-bottom: 8.5px; }
   .cards .card li:last-child { margin-bottom: 0; }
-  .cards .card li::before { top: 8.5px; width: 10.5px; height: 10.5px; }
-  .cards .wide { grid-column: 1 / -1; }
-  .cards .wide .cols { display: flex; gap: 34px; }
-  .cards .wide .cols ul { flex: 1 1 0; }
+  .cards .card li::before { top: 6.5px; width: 10px; height: 10px; }
+  .card h2.two { top: 10px; font-size: 21px; line-height: 1.08; }
   .nw { white-space: nowrap; }
 
   /* ---------- Hiasan ---------- */
@@ -240,26 +238,39 @@
   </div>
 
 <!-- 03 KAD PENGENALAN -->
-  <div class="card c03 wide">
+  <div class="card c03">
     <div class="bar"></div>
     <div class="tab"><span>03</span></div>
     <h2>KAD PENGENALAN</h2>
-    <div class="ic" style="left:946px; width:76px; top:9px; height:48px">
+    <div class="ic" style="left:420px; width:76px; top:9px; height:48px">
       <svg viewBox="0 0 90 60"><rect x="3" y="4" width="84" height="52" rx="7"/><circle cx="25" cy="25" r="8" fill="var(--navy)" stroke="none"/>
         <path d="M12 46 C12 38 17 34 25 34 C33 34 38 38 38 46 Z" fill="var(--navy)" stroke="none"/>
         <path d="M48 22h28M48 32h28M48 42h20" fill="none" stroke-width="4"/></svg>
     </div>
-        <div class="cols">
-      <ul>
-        <li>Permohonan MyKad kanak-kanak berumur 12&nbsp;tahun.</li>
-        <li>Gantian kad pengenalan umur 18&nbsp;tahun.</li>
-        <li>Permohonan kad pengenalan pesara polis atau tentera.</li>
-      </ul>
-      <ul>
-        <li>Gantian kad pengenalan rosak, hilang dan tukar alamat (MyKad/MyPR).</li>
-        <li>Cabutan daftar kad pengenalan dan daftar alamat.</li>
-      </ul>
+    <ul>
+      <li>Permohonan MyKad kanak-kanak berumur 12&nbsp;tahun.</li>
+      <li>Gantian kad pengenalan umur 18&nbsp;tahun.</li>
+      <li>Permohonan kad pengenalan pesara polis atau tentera.</li>
+      <li>Gantian kad pengenalan rosak, hilang dan tukar alamat (MyKad/MyPR).</li>
+      <li>Cabutan daftar kad pengenalan dan daftar alamat.</li>
+    </ul>
+  </div>
+
+  <!-- 04 PERKAHWINAN DAN PERCERAIAN -->
+  <div class="card c04">
+    <div class="bar"></div>
+    <div class="tab"><span>04</span></div>
+    <h2 class="two">PERKAHWINAN DAN<br>PERCERAIAN</h2>
+    <div class="ic" style="left:416px; width:84px; top:-2px; height:66px">
+      <svg viewBox="0 0 84 66"><circle cx="42" cy="34" r="30"/><circle cx="33" cy="38" r="15" fill="none"/><circle cx="51" cy="38" r="15" fill="none"/>
+        <path d="M28 18 L33 12 L38 18 L33 22 Z" fill="none"/></svg>
     </div>
+    <ul>
+      <li>Permohonan pendaftaran perkahwinan di bawah Akta&nbsp;164.</li>
+      <li>Permohonan carian / cabutan rekod perkahwinan.</li>
+      <li>Permohonan pembetulan kesilapan dalam daftar perkahwinan.</li>
+      <li>Permohonan tribunal perkahwinan.</li>
+    </ul>
   </div>
   </div>
 
