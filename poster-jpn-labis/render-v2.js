@@ -9,7 +9,7 @@ const path = require('path');
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(300);
   const over = await p.evaluate(() => [...document.querySelectorAll('.card')].map(c => {
-    const ul = c.querySelector('ul').getBoundingClientRect(), r = c.getBoundingClientRect();
+    const uls=[...c.querySelectorAll('ul')].map(u=>u.getBoundingClientRect()), ul={bottom:Math.max(...uls.map(u=>u.bottom))}, r = c.getBoundingClientRect();
     return c.className + ' spare=' + Math.round(r.bottom - ul.bottom);
   }));
   console.log(over.join('\n'));
