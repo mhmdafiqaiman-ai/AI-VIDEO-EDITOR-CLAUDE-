@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.cache/
+out/
+hyperframes/.hyperframes/
+hyperframes/renders/
+# Media lives here but isn't committed
+raw/*
+references/*
+done/*
+!raw/.gitkeep
+!references/.gitkeep
+!done/.gitkeep

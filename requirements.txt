@@ -1,0 +1,4 @@
+faster-whisper==1.2.1
+# PyAV 16+ breaks faster-whisper 1.2.1 (decode_audio passes metadata_errors)
+av>=15,<16
+yt-dlp==2026.12.6
